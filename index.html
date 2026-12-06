@@ -84,7 +84,8 @@
     </div>
     <div class="hdr-actions">
       <button class="btn-ghost" onclick="toggleTheme()" id="themeBtn">🌙</button>
-      <button class="btn-ghost" onclick="openModal('loginModal')">Log In</button>
+      <button class="btn-ghost" id="loginBtn" onclick="openModal('loginModal')">Log In</button>
+      <button class="btn-ghost" id="logoutBtn" style="display:none;padding:8px 11px;font-size:12px;" onclick="doLogout()">Logout</button>
       <button class="btn-royal" onclick="openModal('kycModal')">KYC / Start</button>
     </div>
   </div>
@@ -184,7 +185,7 @@
   <div class="portal-box" id="portal">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <div>
-        <h2 style="font-size:20px;font-weight:900;">Desktop Web Dashboard</h2>
+        <h2 id="dashTitle" style="font-size:20px;font-weight:900;">Desktop Web Dashboard</h2>
         <p style="font-size:13px;color:var(--muted);">Synced with your DostPay Android App — manage wallets, cards, KYC & transfers from any browser.</p>
       </div>
       <span class="live-tag" id="kycBadge">⏳ KYC Pending</span>
@@ -195,7 +196,8 @@
           <span style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;"><img src="logo.webp" alt="DP" style="width:24px;height:24px;border-radius:7px;display:block;" /> DostPay Virtual MIR</span>
           <button onclick="toggleCard()" style="background:rgba(255,255,255,.2);color:#fff;border:none;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;" id="maskBtn">👁 Show Card</button>
         </div>
-        <div style="font-size:20px;font-weight:800;letter-spacing:2px;margin:18px 0;" id="cardNum">2200 •••• •••• 4892</div>
+        <div style="font-size:20px;font-weight:800;letter-spacing:2px;margin:14px 0 4px;" id="cardNum">2200 •••• •••• 4892</div>
+        <div id="cardHolder" style="font-size:12px;color:#bfdbfe;font-weight:700;margin-bottom:10px;">DOSTPAY MEMBER</div>
         <div style="display:flex;justify-content:space-between;font-size:13px;">
           <span>Balance: <b>₽48,500.00</b></span>
           <span>INR Wallet: <b>₹24,200</b></span>
@@ -213,12 +215,17 @@
 <div class="modal-bg" id="loginModal">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <h3>DostPay OTP Login</h3>
+      <h3>DostPay Login & Profile</h3>
       <button class="btn-ghost" style="padding:4px 9px;" onclick="closeModal('loginModal')">✕</button>
     </div>
-    <div class="fg"><label>Phone / Email</label><input id="otpUser" placeholder="+91 / +7 or email" /></div>
-    <div class="fg"><label>6-Digit OTP</label><input id="otpCode" placeholder="Enter 123456 for demo" /></div>
-    <button class="btn-royal" style="width:100%;" onclick="closeModal('loginModal');toast('Signed in to DostPay!')">Verify & Login →</button>
+    <div class="fg"><label>Full Name *</label><input id="loginName" placeholder="e.g. Hemant / Raj" /></div>
+    <div class="fg"><label>Phone / WhatsApp *</label><input id="otpUser" placeholder="+91 / +7 ..." /></div>
+    <div class="fg"><label>Email</label><input id="loginEmail" type="email" placeholder="you@example.com" /></div>
+    <div class="fg"><label>6-Digit OTP *</label><input id="otpCode" placeholder="Enter 123456" /></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-ghost" type="button" onclick="resetLoginForm()">Reset</button>
+      <button class="btn-royal" style="flex:1;" type="button" onclick="doLogin()">Verify & Login →</button>
+    </div>
   </div>
 </div>
 
@@ -238,6 +245,50 @@
 
 <script>
 let dir = "INR_RUB", cardHidden = true, inrToRub = 1.12;
+
+
+function resetLoginForm(){
+  ["loginName","otpUser","loginEmail","otpCode"].forEach(id => { const el=document.getElementById(id); if(el) el.value=""; });
+}
+function applyUserSession(){
+  let u = null;
+  try{ u = JSON.parse(localStorage.getItem("dp_user_v1") || "null"); }catch(_){}
+  const lb = document.getElementById("loginBtn");
+  const lo = document.getElementById("logoutBtn");
+  const dt = document.getElementById("dashTitle");
+  const ch = document.getElementById("cardHolder");
+  if(u && u.name){
+    const first = u.name.trim().split(/\s+/)[0];
+    if(lb){ lb.textContent = "👋 Welcome, " + first; lb.style.background = "var(--green-bg)"; lb.style.color = "var(--green)"; lb.style.borderColor = "rgba(5,150,105,.35)"; }
+    if(lo) lo.style.display = "inline-block";
+    if(dt) dt.textContent = "Welcome, " + u.name + " — Web Dashboard";
+    if(ch) ch.textContent = u.name.toUpperCase();
+  } else {
+    if(lb){ lb.textContent = "Log In"; lb.style.background = ""; lb.style.color = ""; lb.style.borderColor = ""; }
+    if(lo) lo.style.display = "none";
+    if(dt) dt.textContent = "Desktop Web Dashboard";
+    if(ch) ch.textContent = "DOSTPAY MEMBER";
+  }
+}
+function doLogin(){
+  const name = (document.getElementById("loginName").value || "").trim();
+  const phone = (document.getElementById("otpUser").value || "").trim();
+  const email = (document.getElementById("loginEmail").value || "").trim();
+  const otp = (document.getElementById("otpCode").value || "").trim();
+  if(!name) return toast("Please enter your Full Name");
+  if(!phone && !email) return toast("Enter Phone or Email");
+  if(otp.length < 4) return toast("Enter OTP (e.g. 123456)");
+  try{ localStorage.setItem("dp_user_v1", JSON.stringify({ name, phone, email })); }catch(_){}
+  applyUserSession();
+  closeModal("loginModal");
+  toast("Welcome, " + name + "!");
+}
+function doLogout(){
+  try{ localStorage.removeItem("dp_user_v1"); }catch(_){}
+  resetLoginForm();
+  applyUserSession();
+  toast("Logged out — enter details to sign in");
+}
 
 function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.style.display="block"; setTimeout(()=>t.style.display="none",2300); }
 function openModal(id){ document.getElementById(id).classList.add("open"); }
@@ -288,6 +339,7 @@ function submitKyc(){
     const d = await r.json();
     if(d && d.rates && d.rates.RUB){ inrToRub = d.rates.RUB; document.getElementById("rateStatus").textContent = "● Live Rate"; }
   }catch(_){}
+  applyUserSession();
   calc();
 })();
 </script>
