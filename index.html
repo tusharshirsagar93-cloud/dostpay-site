@@ -19,7 +19,7 @@
   .topbar { background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:40; }
   .topbar-in { max-width:1120px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
   .brand { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:900; color:var(--ink); text-decoration:none; }
-  .nav { display:flex; gap:18px; flex-wrap:wrap; }
+  .nav { display:flex; gap:18px; flex-wrap:wrap; margin-right:auto; margin-left:22px; }
   .nav a { color:var(--muted); text-decoration:none; font-size:14px; font-weight:600; }
   .nav a:hover, .nav a.active { color:var(--royal); }
   .hdr-actions { display:flex; gap:8px; align-items:center; }
@@ -84,10 +84,9 @@
     </div>
     <div class="hdr-actions">
       <button class="btn-ghost" onclick="toggleTheme()" id="themeBtn">🌙</button>
-      <button class="btn-ghost" id="loginBtn" onclick="location.href='/login'">Log In</button>
+      <button class="btn-royal" id="loginBtn" onclick="location.href='/login'">Log In</button>
       <button class="btn-ghost" id="logoutBtn" style="display:none;padding:8px 11px;font-size:12px;" onclick="doLogout()">Logout</button>
-      <a class="btn-royal" id="kycTopBtn" href="/login">KYC / Start</a>
-    </div>
+          </div>
   </div>
 </div>
 
