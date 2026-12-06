@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DostPay — Cross-Border INR ⇄ RUB Transfers for Students & Workers</title>
+<style>
+  :root {
+    --bg:#f8fafc; --surface:#ffffff; --surface2:#f1f5f9; --ink:#0f172a;
+    --muted:#64748b; --border:#e2e8f0; --royal:#1d4ed8; --navy:#0b1f44;
+    --green:#059669; --green-bg:#ecfdf5; --shadow:0 12px 34px rgba(15,23,42,.08);
+  }
+  body.dark {
+    --bg:#091124; --surface:#111c38; --surface2:#17254a; --ink:#f1f5f9;
+    --muted:#94a3b8; --border:#233563; --shadow:0 14px 38px rgba(0,0,0,.45);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; transition:background .2s,color .2s; }
+  .topbar { background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:40; }
+  .topbar-in { max-width:1120px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  .brand { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:900; color:var(--ink); text-decoration:none; }
+  .nav { display:flex; gap:18px; flex-wrap:wrap; }
+  .nav a { color:var(--muted); text-decoration:none; font-size:14px; font-weight:600; }
+  .nav a:hover, .nav a.active { color:var(--royal); }
+  .hdr-actions { display:flex; gap:8px; align-items:center; }
+  .btn-ghost { background:var(--surface2); color:var(--ink); border:1px solid var(--border); padding:8px 13px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; }
+  .btn-royal { background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; border:none; padding:9px 16px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; box-shadow:0 4px 14px rgba(29,78,216,.28); }
+  .wrap { max-width:1120px; margin:0 auto; padding:28px 16px 64px; }
+  .hero { display:grid; grid-template-columns:1.1fr 0.95fr; gap:32px; align-items:center; margin-bottom:44px; }
+  @media (max-width:860px) { .hero { grid-template-columns:1fr; } }
+  .pill { display:inline-flex; align-items:center; gap:7px; background:rgba(37,99,235,.12); color:var(--royal); padding:6px 13px; border-radius:999px; font-size:12px; font-weight:800; margin-bottom:14px; }
+  .hero h1 { font-size:clamp(28px,4vw,40px); line-height:1.15; font-weight:900; margin-bottom:14px; }
+  .hero h1 span { color:var(--royal); }
+  .hero p { font-size:15px; color:var(--muted); margin-bottom:22px; max-width:520px; }
+  .hero-btns { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
+  .trust-row { display:flex; gap:18px; flex-wrap:wrap; font-size:13px; color:var(--muted); font-weight:600; }
+  .calc-card { background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:22px; box-shadow:var(--shadow); }
+  .calc-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .live-tag { background:var(--green-bg); color:var(--green); font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; }
+  .amt-box { background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; }
+  .amt-box label { display:block; font-size:11px; color:var(--muted); font-weight:700; }
+  .amt-box input { border:none; background:transparent; color:var(--ink); font-size:21px; font-weight:900; width:100%; min-width:110px; outline:none; }
+  .cur-pill { background:var(--surface); border:1px solid var(--border); padding:7px 11px; border-radius:10px; font-weight:800; font-size:13px; white-space:nowrap; }
+  .fee-rows { padding:10px 4px; font-size:13px; color:var(--muted); border-bottom:1px dashed var(--border); margin-bottom:12px; }
+  .fee-row { display:flex; justify-content:space-between; margin-bottom:5px; }
+  .bank-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  @media (max-width:520px) { .bank-grid { grid-template-columns:1fr; } }
+  .bank-grid label { display:block; font-size:11px; color:var(--muted); font-weight:700; margin-bottom:4px; }
+  .bank-grid select { width:100%; padding:9px 10px; border-radius:10px; border:1px solid var(--border); background:var(--surface2); color:var(--ink); font-size:13px; font-weight:600; }
+  .sec-title { font-size:23px; font-weight:900; margin-bottom:16px; }
+  .feat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:40px; }
+  @media (max-width:860px) { .feat-grid { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:520px) { .feat-grid { grid-template-columns:1fr; } }
+  .feat { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:0 4px 14px rgba(15,23,42,.04); }
+  .feat-ic { font-size:24px; margin-bottom:10px; }
+  .feat h3 { font-size:15px; font-weight:800; margin-bottom:6px; }
+  .feat p { font-size:13px; color:var(--muted); }
+  .portal-box { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:22px; box-shadow:var(--shadow); }
+  .portal-grid { display:grid; grid-template-columns:1fr 1.2fr; gap:22px; margin-top:14px; }
+  @media (max-width:820px) { .portal-grid { grid-template-columns:1fr; } }
+  .virt-card { background:linear-gradient(135deg,#0b1f44 0%,#1d4ed8 100%); color:#fff; border-radius:18px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; min-height:190px; }
+  .tx-list { display:flex; flex-direction:column; gap:10px; }
+  .tx-item { background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:11px 14px; display:flex; justify-content:space-between; align-items:center; font-size:13px; gap:8px; }
+  .modal-bg { position:fixed; inset:0; background:rgba(15,23,42,.6); display:none; align-items:center; justify-content:center; padding:16px; z-index:70; }
+  .modal-bg.open { display:flex; }
+  .modal { background:var(--surface); color:var(--ink); border-radius:18px; max-width:440px; width:100%; padding:22px; border:1px solid var(--border); }
+  .fg { margin-bottom:11px; }
+  .fg label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px; }
+  .fg input, .fg select { width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface2); color:var(--ink); font-size:14px; }
+  .toast { position:fixed; bottom:20px; right:20px; background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; font-size:13px; font-weight:700; display:none; z-index:90; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <a href="#" class="brand"><div style="width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;">DP</div><span>DostPay</span></a>
+    <div class="nav">
+      <a href="#send" class="active">Send Money</a>
+      <a href="#features">Features</a>
+      <a href="#portal">Web Dashboard</a>
+      <a href="https://github.com/tusharshirsagar93-cloud/dostpay-flutter/releases/latest" target="_blank">Android App</a>
+    </div>
+    <div class="hdr-actions">
+      <button class="btn-ghost" onclick="toggleTheme()" id="themeBtn">🌙</button>
+      <button class="btn-ghost" onclick="openModal('loginModal')">Log In</button>
+      <button class="btn-royal" onclick="openModal('kycModal')">KYC / Start</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero" id="send">
+    <div>
+      <div class="pill">🇮🇳 India ⇄ 🇷🇺 Russia Cross-Border Super-App</div>
+      <h1>Fast, Transparent <span>INR ⇄ RUB</span> Transfers for Students & Workers.</h1>
+      <p>Send money between Indian banks/UPI (SBI, HDFC, ICICI) and Russian banks (Sberbank, Tinkoff, VTB, MIR) with transparent fees, Passport/Aadhaar KYC, and live Net Rubles preview.</p>
+      <div class="hero-btns">
+        <button class="btn-royal" style="padding:12px 22px;font-size:15px;" onclick="openModal('loginModal')">Send Money Online →</button>
+        <a class="btn-ghost" style="padding:12px 18px;font-size:14px;" href="https://github.com/tusharshirsagar93-cloud/dostpay-flutter/releases/latest" target="_blank">📱 Download Android APK</a>
+      </div>
+      <div class="trust-row">
+        <span>✓ Live INR ⇄ RUB Rate</span>
+        <span>✓ Head-Only Card Privacy</span>
+        <span>✓ Instant OTP & KYC</span>
+      </div>
+    </div>
+
+    <div class="calc-card">
+      <div class="calc-head">
+        <strong>Instant Transfer Calculator</strong>
+        <span class="live-tag" id="rateStatus">● Live Rate</span>
+      </div>
+      <div class="amt-box">
+        <div><label id="sendLbl">You Send (India)</label><input id="inAmt" type="number" value="10000" oninput="calc()" /></div>
+        <div class="cur-pill" id="fromCur">🇮🇳 INR</div>
+      </div>
+      <div style="text-align:center;margin:-4px 0 6px;">
+        <button class="btn-ghost" style="padding:4px 12px;font-size:12px;" onclick="swapDir()">⇅ Swap INR ⇄ RUB</button>
+      </div>
+      <div class="fee-rows">
+        <div class="fee-row"><span>Transfer Fee (1.5%)</span><b id="feeTxt">₹150</b></div>
+        <div class="fee-row"><span>Live Exchange Rate</span><b id="rateTxt">1 INR = 1.12 RUB</b></div>
+      </div>
+      <div class="amt-box" style="border-color:var(--royal);">
+        <div><label id="recvLbl">Net Rubles Received (After Fees)</label><input id="outAmt" readonly value="11,032.00" /></div>
+        <div class="cur-pill" id="toCur">🇷🇺 RUB</div>
+      </div>
+      <div class="bank-grid">
+        <div><label>India Bank / UPI</label><select><option>UPI / GPay / PhonePe</option><option>State Bank of India (SBI)</option><option>HDFC Bank</option><option>ICICI Bank</option></select></div>
+        <div><label>Russia Bank / Card</label><select><option>Sberbank (MIR)</option><option>T-Bank (Tinkoff)</option><option>VTB Bank</option><option>Alfa-Bank</option></select></div>
+      </div>
+      <button class="btn-royal" style="width:100%;padding:12px;font-size:15px;" onclick="openModal('loginModal')">Continue Transfer →</button>
+    </div>
+  </div>
+
+  <h2 class="sec-title" id="features">Built for Indians in Russia & Families Back Home</h2>
+  <div class="feat-grid">
+    <div class="feat"><div class="feat-ic">🏦</div><h3>India & Russia Banks</h3><p>Direct routing between UPI, SBI, HDFC, ICICI and Sberbank, Tinkoff, VTB & MIR cards.</p></div>
+    <div class="feat"><div class="feat-ic">🪪</div><h3>Passport & Aadhaar KYC</h3><p>Fast 2-minute digital KYC verification with persistent login & OTP protection.</p></div>
+    <div class="feat"><div class="feat-ic">💳</div><h3>Head-Only Card Privacy</h3><p>Virtual MIR & INR wallet cards with 1-tap number masking for safe public use.</p></div>
+    <div class="feat"><div class="feat-ic">🧮</div><h3>Net Amount Transparency</h3><p>Always see exact Net Rubles / INR after fees before you confirm any transfer.</p></div>
+  </div>
+
+  <div class="portal-box" id="portal">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div>
+        <h2 style="font-size:20px;font-weight:900;">Desktop Web Dashboard</h2>
+        <p style="font-size:13px;color:var(--muted);">Synced with your DostPay Android App — manage wallets, cards, KYC & transfers from any browser.</p>
+      </div>
+      <span class="live-tag" id="kycBadge">⏳ KYC Pending</span>
+    </div>
+    <div class="portal-grid">
+      <div class="virt-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;"><span style="display:inline-flex;width:24px;height:24px;border-radius:6px;background:#2563eb;color:#fff;align-items:center;justify-content:center;font-size:11px;font-weight:900;">DP</span> DostPay Virtual MIR</span>
+          <button onclick="toggleCard()" style="background:rgba(255,255,255,.2);color:#fff;border:none;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;" id="maskBtn">👁 Show Card</button>
+        </div>
+        <div style="font-size:20px;font-weight:800;letter-spacing:2px;margin:18px 0;" id="cardNum">2200 •••• •••• 4892</div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;">
+          <span>Balance: <b>₽48,500.00</b></span>
+          <span>INR Wallet: <b>₹24,200</b></span>
+        </div>
+      </div>
+      <div class="tx-list">
+        <div class="tx-item"><div><b>Sberbank Transfer (Moscow)</b><div style="font-size:11px;color:var(--muted);">From SBI UPI · Today</div></div><div style="font-weight:800;color:var(--green);">+ ₽11,032</div></div>
+        <div class="tx-item"><div><b>University Hostel Fee</b><div style="font-size:11px;color:var(--muted);">MIR Virtual Card · Yesterday</div></div><div style="font-weight:800;">- ₽6,500</div></div>
+        <div class="tx-item"><div><b>Passport & Aadhaar KYC</b><div style="font-size:11px;color:var(--muted);">2-Min Verification</div></div><button class="btn-ghost" style="padding:5px 10px;font-size:12px;" onclick="openModal('kycModal')">Verify Now</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="loginModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3>DostPay OTP Login</h3>
+      <button class="btn-ghost" style="padding:4px 9px;" onclick="closeModal('loginModal')">✕</button>
+    </div>
+    <div class="fg"><label>Phone / Email</label><input id="otpUser" placeholder="+91 / +7 or email" /></div>
+    <div class="fg"><label>6-Digit OTP</label><input id="otpCode" placeholder="Enter 123456 for demo" /></div>
+    <button class="btn-royal" style="width:100%;" onclick="closeModal('loginModal');toast('Signed in to DostPay!')">Verify & Login →</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="kycModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3>Passport & Aadhaar KYC</h3>
+      <button class="btn-ghost" style="padding:4px 9px;" onclick="closeModal('kycModal')">✕</button>
+    </div>
+    <div class="fg"><label>Document Type</label><select><option>Indian Passport + Aadhaar</option><option>Russian Migration Card + Visa</option></select></div>
+    <div class="fg"><label>Document Number</label><input id="kycDoc" placeholder="e.g. Z1234567" /></div>
+    <button class="btn-royal" style="width:100%;" onclick="submitKyc()">Submit KYC →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let dir = "INR_RUB", cardHidden = true, inrToRub = 1.12;
+
+function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.style.display="block"; setTimeout(()=>t.style.display="none",2300); }
+function openModal(id){ document.getElementById(id).classList.add("open"); }
+function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+function toggleTheme(){
+  document.body.classList.toggle("dark");
+  const d = document.body.classList.contains("dark");
+  document.getElementById("themeBtn").textContent = d ? "☀️" : "🌙";
+  try{ localStorage.setItem("dp_theme", d ? "dark" : "light"); }catch(_){}
+}
+function swapDir(){
+  dir = dir === "INR_RUB" ? "RUB_INR" : "INR_RUB";
+  document.getElementById("sendLbl").textContent = dir === "INR_RUB" ? "You Send (India)" : "You Send (Russia)";
+  document.getElementById("recvLbl").textContent = dir === "INR_RUB" ? "Net Rubles Received (After Fees)" : "Net INR Received (After Fees)";
+  document.getElementById("fromCur").textContent = dir === "INR_RUB" ? "🇮🇳 INR" : "🇷🇺 RUB";
+  document.getElementById("toCur").textContent = dir === "INR_RUB" ? "🇷🇺 RUB" : "🇮🇳 INR";
+  calc();
+}
+function calc(){
+  const v = Number(document.getElementById("inAmt").value) || 0;
+  const fee = v * 0.015;
+  const net = Math.max(0, v - fee);
+  const rate = dir === "INR_RUB" ? inrToRub : (1 / inrToRub);
+  const sym = dir === "INR_RUB" ? "₹" : "₽";
+  document.getElementById("feeTxt").textContent = sym + fee.toFixed(0);
+  document.getElementById("rateTxt").textContent = dir === "INR_RUB" ? `1 INR = ${inrToRub.toFixed(3)} RUB` : `1 RUB = ${(1/inrToRub).toFixed(3)} INR`;
+  document.getElementById("outAmt").value = (net * rate).toLocaleString(undefined, {minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function toggleCard(){
+  cardHidden = !cardHidden;
+  document.getElementById("cardNum").textContent = cardHidden ? "2200 •••• •••• 4892" : "2200 7014 8832 4892";
+  document.getElementById("maskBtn").textContent = cardHidden ? "👁 Show Card" : "🙈 Hide Card";
+}
+function submitKyc(){
+  if(!document.getElementById("kycDoc").value.trim()) return toast("Enter document number");
+  localStorage.setItem("dp_kyc", "verified");
+  document.getElementById("kycBadge").textContent = "✓ KYC Verified";
+  closeModal("kycModal");
+  toast("KYC Verified!");
+}
+(async function(){
+  try{
+    if(localStorage.getItem("dp_theme") === "dark") toggleTheme();
+    if(localStorage.getItem("dp_kyc") === "verified") document.getElementById("kycBadge").textContent = "✓ KYC Verified";
+  }catch(_){}
+  try{
+    const r = await fetch("https://open.er-api.com/v6/latest/INR");
+    const d = await r.json();
+    if(d && d.rates && d.rates.RUB){ inrToRub = d.rates.RUB; document.getElementById("rateStatus").textContent = "● Live Rate"; }
+  }catch(_){}
+  calc();
+})();
+</script>
+</body>
+</html>
