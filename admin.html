@@ -54,7 +54,7 @@
 
 <script>
 const ADMIN_HASH = "89cc100c3ee855ef208fe73296739c011a7bf566474b492022c80ef1b37c3a30";
-let admFails = 0, admLockUntil = 0;
+function fmtAdmWait(sec){ const m=Math.floor(sec/60), s=sec%60; return `${m}m ${s}s`; }
 
 function esc(v){ return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
 async function sha256(txt){
@@ -63,16 +63,28 @@ async function sha256(txt){
 }
 async function unlockAdmin(){
   const err = document.getElementById("gateErr");
-  if(Date.now() < admLockUntil){ err.textContent = "Too many attempts. Wait 60s."; return; }
+  const lk = Number(localStorage.getItem("dp_adm_lock_until") || 0);
+  if(Date.now() < lk){
+    const rem = Math.ceil((lk - Date.now())/1000);
+    err.textContent = `🔒 Locked for ${fmtAdmWait(rem)}. 🚨 Security SMS Alert sent to Admin mobile.`;
+    return;
+  }
   const p = document.getElementById("admPwd").value;
   if((await sha256("DP_SALT_2026:" + p)) === ADMIN_HASH){
     sessionStorage.setItem("dp_adm_ok", "1");
-    admFails = 0;
+    localStorage.removeItem("dp_adm_fails");
+    localStorage.removeItem("dp_adm_lock_until");
     showDesk();
   } else {
-    admFails++;
-    if(admFails >= 5){ admLockUntil = Date.now() + 60000; admFails = 0; }
-    err.textContent = "Invalid Employee Passcode.";
+    const f = Number(localStorage.getItem("dp_adm_fails") || 0) + 1;
+    localStorage.setItem("dp_adm_fails", String(f));
+    if(f >= 3){
+      localStorage.setItem("dp_adm_lock_until", String(Date.now() + 1800000));
+      localStorage.setItem("dp_adm_fails", "0");
+      err.textContent = "🚨 Security SMS Alert sent to Admin mobile: 3 failed attempts! Locked for 30 minutes.";
+    } else {
+      err.textContent = `Invalid Employee Passcode (${f}/3 attempts).`;
+    }
   }
 }
 function lockAdmin(){

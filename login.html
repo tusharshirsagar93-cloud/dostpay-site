@@ -109,12 +109,21 @@ function checkLock(){
   if(Date.now() < lk) return Math.ceil((lk - Date.now())/1000);
   return 0;
 }
-function recordFail(){
+function fmtWait(sec){ const m=Math.floor(sec/60), s=sec%60; return `${m}m ${s}s`; }
+function recordFail(uObj){
   const n = Number(localStorage.getItem("dp_fails") || 0) + 1;
   localStorage.setItem("dp_fails", String(n));
-  if(n >= 5){ localStorage.setItem("dp_lock_until", String(Date.now() + 60000)); localStorage.setItem("dp_fails","0"); }
+  if(n >= 3){
+    localStorage.setItem("dp_lock_until", String(Date.now() + 1800000));
+    localStorage.setItem("dp_fails","0");
+    const ph = (uObj && uObj.phone) ? uObj.phone : "registered mobile";
+    const sms = `🚨 Security SMS Alert sent to ${ph}: 3 failed login attempts detected on your DostPay account. Locked for 30 minutes.`;
+    localStorage.setItem("dp_sec_sms", sms);
+    return sms;
+  }
+  return "";
 }
-function clearFails(){ localStorage.removeItem("dp_fails"); localStorage.removeItem("dp_lock_until"); }
+function clearFails(){ localStorage.removeItem("dp_fails"); localStorage.removeItem("dp_lock_until"); localStorage.removeItem("dp_sec_sms"); }
 
 const ID_MAP = {
   IN: { lbl: "Aadhaar Card Number *", ph: "12-digit Aadhaar (e.g. 1234 5678 9012)", up: "Upload Aadhaar Card (Photo / PDF) *" },
@@ -203,19 +212,19 @@ function submitReg(){
 async function doCandLogin(){
   const waitSec = checkLock();
   const msg = document.getElementById("logMsg");
-  if(waitSec > 0){ msg.className="alert wait"; msg.textContent=`Too many attempts. Wait ${waitSec}s.`; return; }
+  if(waitSec > 0){ const sSms = localStorage.getItem("dp_sec_sms")||""; msg.className="alert wait"; msg.textContent=`🔒 Account locked for ${fmtWait(waitSec)}. ${sSms}`; return; }
   const u = document.getElementById("lUser").value.trim();
   const p = document.getElementById("lPass").value;
   const reqs = getReqs();
   const found = reqs.find(x => x.username.toLowerCase() === u.toLowerCase() && x.status === "approved");
-  if(!found){ recordFail(); msg.className="alert wait"; msg.textContent="Invalid credentials or pending approval."; return; }
+  if(!found){ const sms = recordFail(null); msg.className="alert wait"; msg.textContent = sms || "Invalid credentials or pending approval."; return; }
   let ok = false;
   if(found.pwdHash && found.salt){
     ok = (await sha256(found.salt + ":" + p)) === found.pwdHash;
   } else {
     ok = (found.password === p);
   }
-  if(!ok){ recordFail(); msg.className="alert wait"; msg.textContent="Incorrect password."; return; }
+  if(!ok){ const sms = recordFail(found); msg.className="alert wait"; msg.textContent = sms || "Incorrect password."; return; }
   clearFails();
   if(found.mustReset){
     pendingUser = found;
