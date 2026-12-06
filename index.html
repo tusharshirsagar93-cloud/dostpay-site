@@ -33,7 +33,8 @@
   .hero h1 span { color:var(--royal); }
   .hero p { font-size:15px; color:var(--muted); margin-bottom:22px; max-width:520px; }
   .hero-btns { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
-  .trust-row { display:flex; gap:18px; flex-wrap:wrap; font-size:13px; color:var(--muted); font-weight:600; }
+  .trust-row { display:flex; gap:10px; flex-wrap:wrap; }
+  .trust-badge { display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:999px; font-size:13px; font-weight:800; background:rgba(5,150,105,.12); color:var(--green); border:1px solid rgba(5,150,105,.32); box-shadow:0 2px 8px rgba(5,150,105,.10); }
   .calc-card { background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:22px; box-shadow:var(--shadow); }
   .calc-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
   .live-tag { background:var(--green-bg); color:var(--green); font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; }
@@ -100,9 +101,9 @@
         <a class="btn-ghost" style="padding:12px 18px;font-size:14px;" href="https://github.com/tusharshirsagar93-cloud/dostpay-flutter/releases/latest" target="_blank">📱 Download Android APK</a>
       </div>
       <div class="trust-row">
-        <span>✓ Live INR ⇄ RUB Rate</span>
-        <span>✓ Head-Only Card Privacy</span>
-        <span>✓ Instant OTP & KYC</span>
+        <span class="trust-badge">✓ Live INR ⇄ RUB Rate</span>
+        <span class="trust-badge">✓ Head-Only Card Privacy</span>
+        <span class="trust-badge">✓ Instant OTP & KYC</span>
       </div>
     </div>
 
@@ -127,8 +128,46 @@
         <div class="cur-pill" id="toCur">🇷🇺 RUB</div>
       </div>
       <div class="bank-grid">
-        <div><label>India Bank / UPI</label><select><option>UPI / GPay / PhonePe</option><option>State Bank of India (SBI)</option><option>HDFC Bank</option><option>ICICI Bank</option></select></div>
-        <div><label>Russia Bank / Card</label><select><option>Sberbank (MIR)</option><option>T-Bank (Tinkoff)</option><option>VTB Bank</option><option>Alfa-Bank</option></select></div>
+        <div><label>India Bank / UPI</label><select id="inBankSel">
+          <option>UPI / GPay / PhonePe / Paytm</option>
+          <option>State Bank of India (SBI)</option>
+          <option>HDFC Bank</option>
+          <option>ICICI Bank</option>
+          <option>Axis Bank</option>
+          <option>Kotak Mahindra Bank</option>
+          <option>Bank of Baroda (BoB)</option>
+          <option>Punjab National Bank (PNB)</option>
+          <option>Canara Bank</option>
+          <option>Union Bank of India</option>
+          <option>IndusInd Bank</option>
+          <option>IDFC FIRST Bank</option>
+          <option>Yes Bank</option>
+          <option>Bank of India (BoI)</option>
+          <option>Indian Bank</option>
+          <option>Central Bank of India</option>
+          <option>Federal Bank</option>
+          <option>IDBI Bank</option>
+          <option>UCO Bank</option>
+          <option>Indian Overseas Bank (IOB)</option>
+          <option>Bandhan Bank</option>
+          <option>RBL Bank</option>
+          <option>AU Small Finance Bank</option>
+          <option>Airtel Payments Bank</option>
+          <option>India Post Payments Bank (IPPB)</option>
+          <option>Other Indian Bank (IFSC)</option>
+        </select></div>
+        <div><label>Russia Bank / Card</label><select id="ruBankSel">
+          <option>Sberbank (MIR)</option>
+          <option>T-Bank (Tinkoff)</option>
+          <option>VTB Bank</option>
+          <option>Alfa-Bank</option>
+          <option>Gazprombank</option>
+          <option>Raiffeisenbank</option>
+          <option>Sovcombank (Halva)</option>
+          <option>Ozon Bank</option>
+          <option>YooMoney / MIR</option>
+          <option>Other Russian Bank (SBP / Card)</option>
+        </select></div>
       </div>
       <button class="btn-royal" style="width:100%;padding:12px;font-size:15px;" onclick="openModal('loginModal')">Continue Transfer →</button>
     </div>
