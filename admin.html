@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DostPay — Company Employee Verification Desk</title>
+<meta name="referrer" content="no-referrer" />
+<title>DostPay — Protected Employee Verification Desk</title>
 <style>
   body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:0; }
   .topbar { background:#0b1f44; color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; }
@@ -21,84 +22,26 @@
 <body>
 <div class="topbar">
   <strong>🛡️ DostPay — Employee KYC Verification Desk</strong>
-  <div style="display:flex;gap:10px;">
-    <a href="/login" style="color:#93c5fd;text-decoration:none;font-size:13px;font-weight:700;">Candidate Login</a>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <button id="admLockBtn" onclick="lockAdmin()" style="display:none;background:#dc2626;color:#fff;border:none;padding:6px 11px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">🔒 Lock</button>
     <a href="/" style="color:#fff;text-decoration:none;font-size:13px;font-weight:700;">← Home</a>
   </div>
 </div>
+
 <div class="wrap">
-  <h2 style="margin:0 0 12px;">Candidate Verification Requests</h2>
-  <div id="list"></div>
+  <div id="gateBox" class="card" style="max-width:420px;margin:40px auto;">
+    <h2 style="margin:0 0 8px;">🔒 Employee Security Gate</h2>
+    <p style="font-size:13px;color:#64748b;margin-bottom:12px;">Enter authorized Employee Passcode to view & approve KYC documents.</p>
+    <input id="admPwd" type="password" placeholder="Employee Passcode" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;margin-bottom:10px;" />
+    <button class="btn btn-wa" style="width:100%;padding:11px;" onclick="unlockAdmin()">Unlock Verification Desk →</button>
+    <div id="gateErr" style="color:#dc2626;font-size:12px;font-weight:700;margin-top:8px;"></div>
+  </div>
+  <div id="deskBox" style="display:none;">
+    <h2 style="margin:0 0 12px;">Candidate Verification Requests</h2>
+    <div id="list"></div>
+  </div>
 </div>
-<script>
-function getReqs(){ try{ return JSON.parse(localStorage.getItem("dp_requests_v1")||"[]"); }catch(_){ return []; } }
-function saveReqs(arr){ localStorage.setItem("dp_requests_v1", JSON.stringify(arr)); }
 
-function viewDoc(id, kind){
-  const r = getReqs().find(x => x.id === id);
-  if(!r) return;
-  const src = kind === "nat" ? r.natDoc : r.passDoc;
-  document.getElementById("docTitle").textContent = (kind === "nat" ? "National ID: " : "Passport: ") + r.name;
-  if(!src){
-    document.getElementById("docBody").innerHTML = "<p style='color:#64748b;'>No document uploaded.</p>";
-  } else if(src.startsWith("data:application/pdf")){
-    document.getElementById("docBody").innerHTML = `<iframe src="${src}" style="width:100%;height:70vh;border:none;"></iframe>`;
-  } else {
-    document.getElementById("docBody").innerHTML = `<img src="${src}" style="max-width:100%;border-radius:10px;border:1px solid #e2e8f0;" />`;
-  }
-  document.getElementById("docModal").style.display = "flex";
-}
-function approve(id){
-  const reqs = getReqs();
-  const idx = reqs.findIndex(x => x.id === id);
-  if(idx < 0) return;
-  const r = reqs[idx];
-  const first = r.name.trim().toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8) || "user";
-  const rnd = Math.floor(1000 + Math.random()*9000);
-  r.status = "approved";
-  r.username = "dp_" + first + "_" + rnd;
-  r.password = "Dost@" + rnd;
-  r.mustReset = true;
-  saveReqs(reqs);
-  render();
-}
-
-function render(){
-  const reqs = getReqs();
-  if(!reqs.length){
-    document.getElementById("list").innerHTML = '<div class="card">No candidate requests yet. Register a candidate on <a href="/login">/login</a> first.</div>';
-    return;
-  }
-  document.getElementById("list").innerHTML = reqs.map(r => {
-    const isApp = r.status === "approved";
-    const waText = encodeURIComponent(`DostPay Account Approved!\nUsername: ${r.username}\nTemporary Password: ${r.password}\nLogin at: ${location.origin}/login (please reset your password after first login).`);
-    return `
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-          <div><strong style="font-size:16px;">${r.name}</strong> <span style="color:#64748b;font-size:13px;">(${r.country})</span></div>
-          <span class="badge ${isApp?"app":"pen"}">${isApp?"✅ Approved & Credentials Ready":"⏳ Pending Verification"}</span>
-        </div>
-        <div style="font-size:13px;color:#334155;line-height:1.6;">
-          National ID: <b>${r.natId}</b> · Passport: <b>${r.passport}</b><br>
-          Phone: <b>${r.phone}</b> · Email: <b>${r.email}</b>
-          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;" onclick="viewDoc(${r.id},'nat')">📄 View National ID</button>
-            <button type="button" class="btn" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;" onclick="viewDoc(${r.id},'pass')">🛂 View Passport</button>
-          </div>
-        </div>
-        ${isApp ? `
-          <div class="cred-box">
-            Username: <b>${r.username}</b> &nbsp;|&nbsp; Temp Password: <b>${r.password}</b> &nbsp;|&nbsp; Reset Done: <b>${r.mustReset ? "No (First Login)" : "Yes"}</b>
-            <div style="margin-top:8px;">
-              <a class="btn btn-wa" href="https://wa.me/${r.phone.replace(/[^0-9]/g,'')}?text=${waText}" target="_blank">📱 Send Credentials via WhatsApp / SMS</a>
-            </div>
-          </div>
-        ` : `<div style="margin-top:10px;"><button class="btn btn-ok" onclick="approve(${r.id})">✅ Verify Data & Generate Username / Temp Password</button></div>`}
-      </div>`;
-  }).join("");
-}
-render();
-</script>
 <div id="docModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:99;align-items:center;justify-content:center;padding:16px;" onclick="this.style.display='none'">
   <div style="background:#fff;border-radius:16px;max-width:680px;width:100%;padding:16px;max-height:90vh;overflow:auto;" onclick="event.stopPropagation()">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -108,5 +51,120 @@ render();
     <div id="docBody" style="text-align:center;"></div>
   </div>
 </div>
+
+<script>
+const ADMIN_HASH = "89cc100c3ee855ef208fe73296739c011a7bf566474b492022c80ef1b37c3a30";
+let admFails = 0, admLockUntil = 0;
+
+function esc(v){ return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+async function sha256(txt){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function unlockAdmin(){
+  const err = document.getElementById("gateErr");
+  if(Date.now() < admLockUntil){ err.textContent = "Too many attempts. Wait 60s."; return; }
+  const p = document.getElementById("admPwd").value;
+  if((await sha256("DP_SALT_2026:" + p)) === ADMIN_HASH){
+    sessionStorage.setItem("dp_adm_ok", "1");
+    admFails = 0;
+    showDesk();
+  } else {
+    admFails++;
+    if(admFails >= 5){ admLockUntil = Date.now() + 60000; admFails = 0; }
+    err.textContent = "Invalid Employee Passcode.";
+  }
+}
+function lockAdmin(){
+  sessionStorage.removeItem("dp_adm_ok");
+  document.getElementById("deskBox").style.display = "none";
+  document.getElementById("admLockBtn").style.display = "none";
+  document.getElementById("gateBox").style.display = "block";
+}
+function showDesk(){
+  document.getElementById("gateBox").style.display = "none";
+  document.getElementById("deskBox").style.display = "block";
+  document.getElementById("admLockBtn").style.display = "inline-block";
+  render();
+}
+function getReqs(){ try{ return JSON.parse(localStorage.getItem("dp_requests_v1")||"[]"); }catch(_){ return []; } }
+function saveReqs(arr){ localStorage.setItem("dp_requests_v1", JSON.stringify(arr)); }
+
+function viewDoc(id, kind){
+  const r = getReqs().find(x => x.id === id);
+  if(!r) return;
+  const src = kind === "nat" ? r.natDoc : r.passDoc;
+  document.getElementById("docTitle").textContent = (kind === "nat" ? "National ID: " : "Passport: ") + r.name;
+  const body = document.getElementById("docBody");
+  body.innerHTML = "";
+  if(!src){
+    body.textContent = "No document uploaded.";
+  } else if(src.startsWith("data:application/pdf")){
+    const fr = document.createElement("iframe");
+    fr.src = src; fr.style.cssText = "width:100%;height:70vh;border:none;";
+    body.appendChild(fr);
+  } else if(src.startsWith("data:image/jpeg") || src.startsWith("data:image/png") || src.startsWith("data:image/webp")){
+    const im = document.createElement("img");
+    im.src = src; im.style.cssText = "max-width:100%;border-radius:10px;border:1px solid #e2e8f0;";
+    body.appendChild(im);
+  } else {
+    body.textContent = "Blocked unsafe file type.";
+  }
+  document.getElementById("docModal").style.display = "flex";
+}
+
+function approve(id){
+  const reqs = getReqs();
+  const idx = reqs.findIndex(x => x.id === id);
+  if(idx < 0) return;
+  const r = reqs[idx];
+  const first = r.name.trim().toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8) || "user";
+  const bytes = crypto.getRandomValues(new Uint32Array(2));
+  const rnd = 1000 + (bytes[0] % 9000);
+  const pw = "Dost@" + (1000 + (bytes[1] % 9000)) + "!";
+  r.status = "approved";
+  r.username = "dp_" + first + "_" + rnd;
+  r.password = pw;
+  r.mustReset = true;
+  saveReqs(reqs);
+  render();
+}
+
+function render(){
+  const reqs = getReqs();
+  if(!reqs.length){
+    document.getElementById("list").innerHTML = '<div class="card">No candidate requests yet.</div>';
+    return;
+  }
+  document.getElementById("list").innerHTML = reqs.map(r => {
+    const isApp = r.status === "approved";
+    const waText = encodeURIComponent(`DostPay Account Approved!\nUsername: ${r.username}\nTemporary Password: ${r.password}\nLogin at: ${location.origin}/login`);
+    return `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div><strong style="font-size:16px;">${esc(r.name)}</strong> <span style="color:#64748b;font-size:13px;">(${esc(r.country)})</span></div>
+          <span class="badge ${isApp?"app":"pen"}">${isApp?"✅ Approved":"⏳ Pending Verification"}</span>
+        </div>
+        <div style="font-size:13px;color:#334155;line-height:1.6;">
+          National ID: <b>${esc(r.natId)}</b> · Passport: <b>${esc(r.passport)}</b><br>
+          Phone: <b>${esc(r.phone)}</b> · Email: <b>${esc(r.email)}</b>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;" onclick="viewDoc(${Number(r.id)},'nat')">📄 View National ID</button>
+            <button type="button" class="btn" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;" onclick="viewDoc(${Number(r.id)},'pass')">🛂 View Passport</button>
+          </div>
+        </div>
+        ${isApp ? `
+          <div class="cred-box">
+            Username: <b>${esc(r.username)}</b> &nbsp;|&nbsp; Temp Password: <b>${r.mustReset ? esc(r.password) : "Reset by Candidate"}</b>
+            <div style="margin-top:8px;">
+              <a class="btn btn-wa" href="https://wa.me/${esc(r.phone).replace(/[^0-9]/g,'')}?text=${waText}" target="_blank" rel="noopener noreferrer">📱 Send Credentials via WhatsApp</a>
+            </div>
+          </div>
+        ` : `<div style="margin-top:10px;"><button class="btn btn-ok" onclick="approve(${Number(r.id)})">✅ Verify & Generate Credentials</button></div>`}
+      </div>`;
+  }).join("");
+}
+if(sessionStorage.getItem("dp_adm_ok") === "1") showDesk();
+</script>
 </body>
 </html>

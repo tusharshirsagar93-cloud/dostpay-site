@@ -29,7 +29,6 @@
 <div class="topbar">
   <a href="/" class="brand"><img src="logo.webp" alt="DP" style="width:36px;height:36px;border-radius:10px;" onerror="this.style.display='none'"> DostPay</a>
   <div style="display:flex;gap:8px;">
-    <a href="/admin" style="font-size:12px;font-weight:700;color:var(--royal);text-decoration:none;padding:7px 12px;background:#eff6ff;border-radius:8px;">Employee Verify Desk</a>
     <a href="/" style="font-size:12px;font-weight:700;color:var(--ink);text-decoration:none;padding:7px 12px;background:var(--surface2);border-radius:8px;">← Home</a>
   </div>
 </div>
@@ -99,6 +98,24 @@
 </div>
 
 <script>
+
+function esc(v){ return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+async function sha256(txt){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+function checkLock(){
+  const lk = Number(localStorage.getItem("dp_lock_until") || 0);
+  if(Date.now() < lk) return Math.ceil((lk - Date.now())/1000);
+  return 0;
+}
+function recordFail(){
+  const n = Number(localStorage.getItem("dp_fails") || 0) + 1;
+  localStorage.setItem("dp_fails", String(n));
+  if(n >= 5){ localStorage.setItem("dp_lock_until", String(Date.now() + 60000)); localStorage.setItem("dp_fails","0"); }
+}
+function clearFails(){ localStorage.removeItem("dp_fails"); localStorage.removeItem("dp_lock_until"); }
+
 const ID_MAP = {
   IN: { lbl: "Aadhaar Card Number *", ph: "12-digit Aadhaar (e.g. 1234 5678 9012)", up: "Upload Aadhaar Card (Photo / PDF) *" },
   PK: { lbl: "CNIC Number *", ph: "13-digit CNIC (e.g. 35202-1234567-1)", up: "Upload CNIC Card (Photo / PDF) *" },
@@ -113,7 +130,9 @@ function handleDocUpload(inp, kind){
   const f = inp.files && inp.files[0];
   if(!f){ docFiles[kind] = ""; return; }
   const prevEl = document.getElementById(kind === "nat" ? "natPrev" : "passPrev");
-  if(f.type && f.type.startsWith("image/")){
+  const okTypes = ["image/jpeg","image/png","image/webp","application/pdf"];
+  if(!okTypes.includes(f.type)){ alert("Only JPG, PNG, WEBP or PDF allowed."); inp.value=""; return; }
+  if(f.type.startsWith("image/")){
     const r = new FileReader();
     r.onload = (e) => {
       const img = new Image();
@@ -181,22 +200,23 @@ function submitReg(){
   msg.innerHTML = `⏳ <b>Approval Request Sent!</b><br>Your KYC (${ID_MAP[country].lbl.replace(' *','')} & Passport) is pending company verification. Once an employee approves in <a href="/admin" style="font-weight:800;color:#1d4ed8;">Employee Verify Desk</a>, you will get your Username & Temporary Password.`;
 }
 
-function doCandLogin(){
+async function doCandLogin(){
+  const waitSec = checkLock();
+  const msg = document.getElementById("logMsg");
+  if(waitSec > 0){ msg.className="alert wait"; msg.textContent=`Too many attempts. Wait ${waitSec}s.`; return; }
   const u = document.getElementById("lUser").value.trim();
   const p = document.getElementById("lPass").value;
-  const msg = document.getElementById("logMsg");
   const reqs = getReqs();
   const found = reqs.find(x => x.username.toLowerCase() === u.toLowerCase() && x.status === "approved");
-  if(!found){
-    msg.className = "alert wait";
-    msg.textContent = "Account not found or still pending company employee approval.";
-    return;
+  if(!found){ recordFail(); msg.className="alert wait"; msg.textContent="Invalid credentials or pending approval."; return; }
+  let ok = false;
+  if(found.pwdHash && found.salt){
+    ok = (await sha256(found.salt + ":" + p)) === found.pwdHash;
+  } else {
+    ok = (found.password === p);
   }
-  if(found.password !== p){
-    msg.className = "alert wait";
-    msg.textContent = "Incorrect password.";
-    return;
-  }
+  if(!ok){ recordFail(); msg.className="alert wait"; msg.textContent="Incorrect password."; return; }
+  clearFails();
   if(found.mustReset){
     pendingUser = found;
     document.getElementById("authTabs").classList.add("hidden");
@@ -204,27 +224,35 @@ function doCandLogin(){
     document.getElementById("secReset").classList.remove("hidden");
     return;
   }
-  localStorage.setItem("dp_user_v1", JSON.stringify(found));
+  const safeUser = { id:found.id, country:found.country, name:found.name, phone:found.phone, email:found.email, username:found.username };
+  localStorage.setItem("dp_user_v1", JSON.stringify(safeUser));
   localStorage.setItem("dp_kyc", "verified");
   location.href = "/";
 }
 
-function doResetPwd(){
+async function doResetPwd(){
   if(!pendingUser) return;
   const op = document.getElementById("oldPwd").value;
   const np = document.getElementById("newPwd").value;
   const cp = document.getElementById("confPwd").value;
   const msg = document.getElementById("rstMsg");
   if(op !== pendingUser.password){ msg.className="alert wait"; msg.textContent="Old password does not match."; return; }
-  if(np.length < 6){ msg.className="alert wait"; msg.textContent="New password must be at least 6 characters."; return; }
+  if(np.length < 8 || !/[A-Z]/.test(np) || !/[0-9]/.test(np) || !/[^A-Za-z0-9]/.test(np)){
+    msg.className="alert wait"; msg.textContent="Password must be 8+ chars with 1 uppercase, 1 number & 1 symbol."; return;
+  }
   if(np !== cp){ msg.className="alert wait"; msg.textContent="New password and Confirm password do not match."; return; }
+  const salt = Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b=>b.toString(16).padStart(2,"0")).join("");
+  const pwdHash = await sha256(salt + ":" + np);
   const reqs = getReqs();
   const idx = reqs.findIndex(x => x.id === pendingUser.id);
   if(idx >= 0){
-    reqs[idx].password = np;
+    reqs[idx].password = "";
+    reqs[idx].salt = salt;
+    reqs[idx].pwdHash = pwdHash;
     reqs[idx].mustReset = false;
     saveReqs(reqs);
-    localStorage.setItem("dp_user_v1", JSON.stringify(reqs[idx]));
+    const safeUser = { id:reqs[idx].id, country:reqs[idx].country, name:reqs[idx].name, phone:reqs[idx].phone, email:reqs[idx].email, username:reqs[idx].username };
+    localStorage.setItem("dp_user_v1", JSON.stringify(safeUser));
     localStorage.setItem("dp_kyc", "verified");
     localStorage.setItem("dp_sms_notice", `📱 SMS sent to ${reqs[idx].phone}: Your DostPay password reset successfully!`);
   }
