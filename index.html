@@ -84,21 +84,22 @@
     </div>
     <div class="hdr-actions">
       <button class="btn-ghost" onclick="toggleTheme()" id="themeBtn">🌙</button>
-      <button class="btn-ghost" id="loginBtn" onclick="openModal('loginModal')">Log In</button>
+      <button class="btn-ghost" id="loginBtn" onclick="location.href='/login'">Log In</button>
       <button class="btn-ghost" id="logoutBtn" style="display:none;padding:8px 11px;font-size:12px;" onclick="doLogout()">Logout</button>
-      <button class="btn-royal" onclick="openModal('kycModal')">KYC / Start</button>
+      <a class="btn-royal" id="kycTopBtn" href="/login">KYC / Start</a>
     </div>
   </div>
 </div>
 
 <div class="wrap">
+  <div id="smsBanner" style="display:none;background:var(--green-bg);color:var(--green);border:1px solid #a7f3d0;padding:12px 16px;border-radius:12px;font-weight:800;font-size:13px;margin-bottom:16px;justify-content:space-between;align-items:center;"><span id="smsText"></span><button onclick="dismissSms()" style="border:none;background:transparent;color:var(--green);font-weight:900;cursor:pointer;font-size:15px;">✕</button></div>
   <div class="hero" id="send">
     <div>
       <div class="pill">🇮🇳 India ⇄ 🇷🇺 Russia Cross-Border Super-App</div>
       <h1>Fast, Transparent <span>INR ⇄ RUB</span> Transfers for Students & Workers.</h1>
       <p>Send money between Indian banks/UPI (SBI, HDFC, ICICI) and Russian banks (Sberbank, Tinkoff, VTB, MIR) with transparent fees, Passport/Aadhaar KYC, and live Net Rubles preview.</p>
       <div class="hero-btns">
-        <button class="btn-royal" style="padding:12px 22px;font-size:15px;" onclick="openModal('loginModal')">Send Money Online →</button>
+        <a class="btn-royal" style="padding:12px 22px;font-size:15px;" href="/login">Send Money Online →</a>
         <a class="btn-ghost" style="padding:12px 18px;font-size:14px;" href="https://github.com/tusharshirsagar93-cloud/dostpay-flutter/releases/latest" target="_blank">📱 Download Android APK</a>
       </div>
       <div class="trust-row">
@@ -170,7 +171,7 @@
           <option>Other Russian Bank (SBP / Card)</option>
         </select></div>
       </div>
-      <button class="btn-royal" style="width:100%;padding:12px;font-size:15px;" onclick="openModal('loginModal')">Continue Transfer →</button>
+      <button class="btn-royal" style="width:100%;padding:12px;font-size:15px;" onclick="handleTransfer()">Continue Transfer →</button>
     </div>
   </div>
 
@@ -206,7 +207,7 @@
       <div class="tx-list">
         <div class="tx-item"><div><b>Sberbank Transfer (Moscow)</b><div style="font-size:11px;color:var(--muted);">From SBI UPI · Today</div></div><div style="font-weight:800;color:var(--green);">+ ₽11,032</div></div>
         <div class="tx-item"><div><b>University Hostel Fee</b><div style="font-size:11px;color:var(--muted);">MIR Virtual Card · Yesterday</div></div><div style="font-weight:800;">- ₽6,500</div></div>
-        <div class="tx-item"><div><b>Passport & Aadhaar KYC</b><div style="font-size:11px;color:var(--muted);">2-Min Verification</div></div><button class="btn-ghost" style="padding:5px 10px;font-size:12px;" onclick="openModal('kycModal')">Verify Now</button></div>
+        <div class="tx-item"><div><b>Passport & Aadhaar KYC</b><div style="font-size:11px;color:var(--muted);">2-Min Verification</div></div><a class="btn-ghost" style="padding:5px 10px;font-size:12px;" href="/login">Verify Now</a></div>
       </div>
     </div>
   </div>
@@ -246,6 +247,65 @@
 <script>
 let dir = "INR_RUB", cardHidden = true, inrToRub = 1.12;
 
+const COUNTRY_CFG = {
+  IN: {
+    name: "India", cur: "INR", sym: "₹", flag: "🇮🇳", defRate: 1.12,
+    banks: ["UPI (GPay / PhonePe / Paytm / BHIM)", "PayPal India", "State Bank of India (SBI)", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Bank of Baroda (BoB)", "Punjab National Bank (PNB)", "Canara Bank", "Union Bank of India", "IndusInd Bank", "IDFC FIRST Bank", "Yes Bank", "Bank of India (BoI)", "Indian Bank", "Federal Bank", "IDBI Bank", "India Post Payments Bank (IPPB)"]
+  },
+  PK: {
+    name: "Pakistan", cur: "PKR", sym: "Rs ", flag: "🇵🇰", defRate: 0.34,
+    banks: ["JazzCash", "Easypaisa", "SadaPay", "NayaPay", "Raast Instant", "PayPal / Payoneer", "HBL (Habib Bank)", "Meezan Bank", "UBL", "MCB Bank", "Allied Bank (ABL)", "Bank Alfalah"]
+  },
+  NP: {
+    name: "Nepal", cur: "NPR", sym: "रू ", flag: "🇳🇵", defRate: 0.72,
+    banks: ["eSewa", "Khalti", "IME Pay", "ConnectIPS", "Fonepay QR", "PayPal / Wise", "NIC Asia Bank", "Nabil Bank", "Global IME Bank", "Himalayan Bank", "Prabhu Bank", "Rastriya Banijya Bank"]
+  },
+  BD: {
+    name: "Bangladesh", cur: "BDT", sym: "৳", flag: "🇧🇩", defRate: 0.81,
+    banks: ["bKash", "Nagad", "Rocket (DBBL)", "Upay", "Payoneer / PayPal", "Dutch-Bangla Bank (DBBL)", "Sonali Bank", "BRAC Bank", "Islami Bank Bangladesh", "City Bank", "Eastern Bank (EBL)"]
+  },
+  LK: {
+    name: "Sri Lanka", cur: "LKR", sym: "Rs ", flag: "🇱🇰", defRate: 0.32,
+    banks: ["FriMi", "eZ Cash", "Genie", "LankaQR", "PayPal / Payoneer", "Commercial Bank of Ceylon", "Bank of Ceylon (BOC)", "Sampath Bank", "Hatton National Bank (HNB)", "People's Bank"]
+  },
+  OTHER: {
+    name: "Global", cur: "USD", sym: "$", flag: "🌍", defRate: 92.0,
+    banks: ["PayPal", "Wise", "SWIFT Bank Transfer", "Visa / Mastercard"]
+  }
+};
+let activeCountry = "IN";
+let rubRates = { INR: 0.89, PKR: 2.94, NPR: 1.39, BDT: 1.23, LKR: 3.12, USD: 0.0108 };
+
+function applyCountryBanks(cCode){
+  activeCountry = COUNTRY_CFG[cCode] ? cCode : "IN";
+  const cfg = COUNTRY_CFG[activeCountry];
+  const sel = document.getElementById("inBankSel");
+  if(sel){
+    sel.previousElementSibling.textContent = cfg.name + " Bank / Payment App";
+    sel.innerHTML = cfg.banks.map(b => `<option>${b}</option>`).join("");
+  }
+  const r = rubRates[cfg.cur] ? (1 / rubRates[cfg.cur]) : cfg.defRate;
+  inrToRub = r;
+  if(dir === "INR_RUB"){
+    document.getElementById("sendLbl").textContent = `You Send (${cfg.name})`;
+    document.getElementById("fromCur").textContent = `${cfg.flag} ${cfg.cur}`;
+  } else {
+    document.getElementById("recvLbl").textContent = `Net ${cfg.cur} Received (After Fees)`;
+    document.getElementById("toCur").textContent = `${cfg.flag} ${cfg.cur}`;
+  }
+  calc();
+}
+function dismissSms(){
+  document.getElementById("smsBanner").style.display = "none";
+  try{ localStorage.removeItem("dp_sms_notice"); }catch(_){}
+}
+function handleTransfer(){
+  let u = null; try{ u = JSON.parse(localStorage.getItem("dp_user_v1")||"null"); }catch(_){}
+  if(!u || !u.name) { location.href = "/login"; return; }
+  toast("Transfer initiated for " + u.name + "!");
+}
+
+
 
 function resetLoginForm(){
   ["loginName","otpUser","loginEmail","otpCode"].forEach(id => { const el=document.getElementById(id); if(el) el.value=""; });
@@ -263,6 +323,7 @@ function applyUserSession(){
     if(lo) lo.style.display = "inline-block";
     if(dt) dt.textContent = "Welcome, " + u.name + " — Web Dashboard";
     if(ch) ch.textContent = u.name.toUpperCase();
+    if(u.country) applyCountryBanks(u.country);
   } else {
     if(lb){ lb.textContent = "Log In"; lb.style.background = ""; lb.style.color = ""; lb.style.borderColor = ""; }
     if(lo) lo.style.display = "none";
@@ -300,21 +361,23 @@ function toggleTheme(){
   try{ localStorage.setItem("dp_theme", d ? "dark" : "light"); }catch(_){}
 }
 function swapDir(){
+  const cfg = COUNTRY_CFG[activeCountry] || COUNTRY_CFG.IN;
   dir = dir === "INR_RUB" ? "RUB_INR" : "INR_RUB";
-  document.getElementById("sendLbl").textContent = dir === "INR_RUB" ? "You Send (India)" : "You Send (Russia)";
-  document.getElementById("recvLbl").textContent = dir === "INR_RUB" ? "Net Rubles Received (After Fees)" : "Net INR Received (After Fees)";
-  document.getElementById("fromCur").textContent = dir === "INR_RUB" ? "🇮🇳 INR" : "🇷🇺 RUB";
-  document.getElementById("toCur").textContent = dir === "INR_RUB" ? "🇷🇺 RUB" : "🇮🇳 INR";
+  document.getElementById("sendLbl").textContent = dir === "INR_RUB" ? `You Send (${cfg.name})` : "You Send (Russia)";
+  document.getElementById("recvLbl").textContent = dir === "INR_RUB" ? "Net Rubles Received (After Fees)" : `Net ${cfg.cur} Received (After Fees)`;
+  document.getElementById("fromCur").textContent = dir === "INR_RUB" ? `${cfg.flag} ${cfg.cur}` : "🇷🇺 RUB";
+  document.getElementById("toCur").textContent = dir === "INR_RUB" ? "🇷🇺 RUB" : `${cfg.flag} ${cfg.cur}`;
   calc();
 }
 function calc(){
+  const cfg = COUNTRY_CFG[activeCountry] || COUNTRY_CFG.IN;
   const v = Number(document.getElementById("inAmt").value) || 0;
   const fee = v * 0.015;
   const net = Math.max(0, v - fee);
   const rate = dir === "INR_RUB" ? inrToRub : (1 / inrToRub);
-  const sym = dir === "INR_RUB" ? "₹" : "₽";
+  const sym = dir === "INR_RUB" ? cfg.sym : "₽";
   document.getElementById("feeTxt").textContent = sym + fee.toFixed(0);
-  document.getElementById("rateTxt").textContent = dir === "INR_RUB" ? `1 INR = ${inrToRub.toFixed(3)} RUB` : `1 RUB = ${(1/inrToRub).toFixed(3)} INR`;
+  document.getElementById("rateTxt").textContent = dir === "INR_RUB" ? `1 ${cfg.cur} = ${inrToRub.toFixed(3)} RUB` : `1 RUB = ${(1/inrToRub).toFixed(3)} ${cfg.cur}`;
   document.getElementById("outAmt").value = (net * rate).toLocaleString(undefined, {minimumFractionDigits:2,maximumFractionDigits:2});
 }
 function toggleCard(){
@@ -335,9 +398,13 @@ function submitKyc(){
     if(localStorage.getItem("dp_kyc") === "verified") document.getElementById("kycBadge").textContent = "✓ KYC Verified";
   }catch(_){}
   try{
-    const r = await fetch("https://open.er-api.com/v6/latest/INR");
+    const sms = localStorage.getItem("dp_sms_notice");
+    if(sms){ document.getElementById("smsText").textContent = sms; document.getElementById("smsBanner").style.display = "flex"; }
+  }catch(_){}
+  try{
+    const r = await fetch("https://open.er-api.com/v6/latest/RUB");
     const d = await r.json();
-    if(d && d.rates && d.rates.RUB){ inrToRub = d.rates.RUB; document.getElementById("rateStatus").textContent = "● Live Rate"; }
+    if(d && d.rates){ Object.assign(rubRates, d.rates); applyCountryBanks(activeCountry); document.getElementById("rateStatus").textContent = "● Live Rate"; }
   }catch(_){}
   applyUserSession();
   calc();

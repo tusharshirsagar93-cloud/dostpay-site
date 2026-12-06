@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DostPay — Company Employee Verification Desk</title>
+<style>
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:0; }
+  .topbar { background:#0b1f44; color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; }
+  .wrap { max-width:920px; margin:24px auto; padding:0 16px; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:18px; margin-bottom:14px; box-shadow:0 4px 16px rgba(15,23,42,.05); }
+  .badge { padding:4px 10px; border-radius:999px; font-size:11px; font-weight:800; }
+  .pen { background:#fffbeb; color:#d97706; border:1px solid #fde68a; }
+  .app { background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; }
+  .btn { border:none; padding:8px 14px; border-radius:9px; font-weight:700; font-size:12px; cursor:pointer; }
+  .btn-ok { background:#059669; color:#fff; }
+  .btn-wa { background:#1d4ed8; color:#fff; text-decoration:none; display:inline-block; }
+  .cred-box { background:#f1f5f9; border:1px dashed #94a3b8; border-radius:10px; padding:10px 12px; margin-top:10px; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <strong>🛡️ DostPay — Employee KYC Verification Desk</strong>
+  <div style="display:flex;gap:10px;">
+    <a href="/login" style="color:#93c5fd;text-decoration:none;font-size:13px;font-weight:700;">Candidate Login</a>
+    <a href="/" style="color:#fff;text-decoration:none;font-size:13px;font-weight:700;">← Home</a>
+  </div>
+</div>
+<div class="wrap">
+  <h2 style="margin:0 0 12px;">Candidate Verification Requests</h2>
+  <div id="list"></div>
+</div>
+<script>
+function getReqs(){ try{ return JSON.parse(localStorage.getItem("dp_requests_v1")||"[]"); }catch(_){ return []; } }
+function saveReqs(arr){ localStorage.setItem("dp_requests_v1", JSON.stringify(arr)); }
+
+function approve(id){
+  const reqs = getReqs();
+  const idx = reqs.findIndex(x => x.id === id);
+  if(idx < 0) return;
+  const r = reqs[idx];
+  const first = r.name.trim().toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8) || "user";
+  const rnd = Math.floor(1000 + Math.random()*9000);
+  r.status = "approved";
+  r.username = "dp_" + first + "_" + rnd;
+  r.password = "Dost@" + rnd;
+  r.mustReset = true;
+  saveReqs(reqs);
+  render();
+}
+
+function render(){
+  const reqs = getReqs();
+  if(!reqs.length){
+    document.getElementById("list").innerHTML = '<div class="card">No candidate requests yet. Register a candidate on <a href="/login">/login</a> first.</div>';
+    return;
+  }
+  document.getElementById("list").innerHTML = reqs.map(r => {
+    const isApp = r.status === "approved";
+    const waText = encodeURIComponent(`DostPay Account Approved!\nUsername: ${r.username}\nTemporary Password: ${r.password}\nLogin at: ${location.origin}/login (please reset your password after first login).`);
+    return `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div><strong style="font-size:16px;">${r.name}</strong> <span style="color:#64748b;font-size:13px;">(${r.country})</span></div>
+          <span class="badge ${isApp?"app":"pen"}">${isApp?"✅ Approved & Credentials Ready":"⏳ Pending Verification"}</span>
+        </div>
+        <div style="font-size:13px;color:#334155;line-height:1.6;">
+          National ID: <b>${r.natId}</b> · Passport: <b>${r.passport}</b><br>
+          Phone: <b>${r.phone}</b> · Email: <b>${r.email}</b>
+        </div>
+        ${isApp ? `
+          <div class="cred-box">
+            Username: <b>${r.username}</b> &nbsp;|&nbsp; Temp Password: <b>${r.password}</b> &nbsp;|&nbsp; Reset Done: <b>${r.mustReset ? "No (First Login)" : "Yes"}</b>
+            <div style="margin-top:8px;">
+              <a class="btn btn-wa" href="https://wa.me/${r.phone.replace(/[^0-9]/g,'')}?text=${waText}" target="_blank">📱 Send Credentials via WhatsApp / SMS</a>
+            </div>
+          </div>
+        ` : `<div style="margin-top:10px;"><button class="btn btn-ok" onclick="approve(${r.id})">✅ Verify Data & Generate Username / Temp Password</button></div>`}
+      </div>`;
+  }).join("");
+}
+render();
+</script>
+</body>
+</html>
