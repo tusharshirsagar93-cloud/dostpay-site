@@ -58,7 +58,17 @@
       </div>
       <div class="fg"><label>Full Name (as per Passport) *</label><input id="rName" placeholder="e.g. Hemant Gaikwad" /></div>
       <div class="fg"><label id="natIdLbl">Aadhaar Card Number *</label><input id="rNatId" placeholder="12-digit Aadhaar (e.g. 1234 5678 9012)" /></div>
+      <div class="fg">
+        <label id="natFileLbl">Upload Aadhaar Card (Photo / PDF) *</label>
+        <input id="rNatFile" type="file" accept="image/*,.pdf" onchange="handleDocUpload(this,'nat')" />
+        <div id="natPrev" style="margin-top:6px;font-size:12px;color:var(--green);font-weight:700;"></div>
+      </div>
       <div class="fg"><label>Passport Number *</label><input id="rPass" placeholder="e.g. Z1234567" /></div>
+      <div class="fg">
+        <label>Upload Passport Front Page (Photo / PDF) *</label>
+        <input id="rPassFile" type="file" accept="image/*,.pdf" onchange="handleDocUpload(this,'pass')" />
+        <div id="passPrev" style="margin-top:6px;font-size:12px;color:var(--green);font-weight:700;"></div>
+      </div>
       <div class="fg"><label>Registered Mobile Number *</label><input id="rPhone" placeholder="+91 / +92 / +977 / +880 / +94 ..." /></div>
       <div class="fg"><label>Email Address *</label><input id="rEmail" type="email" placeholder="you@example.com" /></div>
       <button class="btn-royal" onclick="submitReg()">Submit for Company Approval →</button>
@@ -90,13 +100,43 @@
 
 <script>
 const ID_MAP = {
-  IN: { lbl: "Aadhaar Card Number *", ph: "12-digit Aadhaar (e.g. 1234 5678 9012)" },
-  PK: { lbl: "CNIC Number *", ph: "13-digit CNIC (e.g. 35202-1234567-1)" },
-  NP: { lbl: "Citizenship / National ID (NID) *", ph: "e.g. 01-01-75-12345" },
-  BD: { lbl: "NID / Smart Card Number *", ph: "10 or 17-digit Bangladesh NID" },
-  LK: { lbl: "NIC Number (National Identity Card) *", ph: "e.g. 199812345678 or 981234567V" },
-  OTHER: { lbl: "National ID Number *", ph: "Enter official National ID" }
+  IN: { lbl: "Aadhaar Card Number *", ph: "12-digit Aadhaar (e.g. 1234 5678 9012)", up: "Upload Aadhaar Card (Photo / PDF) *" },
+  PK: { lbl: "CNIC Number *", ph: "13-digit CNIC (e.g. 35202-1234567-1)", up: "Upload CNIC Card (Photo / PDF) *" },
+  NP: { lbl: "Citizenship / National ID (NID) *", ph: "e.g. 01-01-75-12345", up: "Upload Citizenship / NID (Photo / PDF) *" },
+  BD: { lbl: "NID / Smart Card Number *", ph: "10 or 17-digit Bangladesh NID", up: "Upload Bangladesh NID (Photo / PDF) *" },
+  LK: { lbl: "NIC Number (National Identity Card) *", ph: "e.g. 199812345678 or 981234567V", up: "Upload Sri Lanka NIC (Photo / PDF) *" },
+  OTHER: { lbl: "National ID Number *", ph: "Enter official National ID", up: "Upload National ID (Photo / PDF) *" }
 };
+let docFiles = { nat: "", pass: "" };
+
+function handleDocUpload(inp, kind){
+  const f = inp.files && inp.files[0];
+  if(!f){ docFiles[kind] = ""; return; }
+  const prevEl = document.getElementById(kind === "nat" ? "natPrev" : "passPrev");
+  if(f.type && f.type.startsWith("image/")){
+    const r = new FileReader();
+    r.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 900, sc = Math.min(1, maxW / (img.width || maxW));
+        const cv = document.createElement("canvas");
+        cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        docFiles[kind] = cv.toDataURL("image/jpeg", 0.72);
+        prevEl.innerHTML = `✅ Uploaded: ${f.name}<br><img src="${docFiles[kind]}" style="max-height:70px;border-radius:6px;margin-top:4px;border:1px solid #cbd5e1;" />`;
+      };
+      img.src = e.target.result;
+    };
+    r.readAsDataURL(f);
+  } else {
+    const r = new FileReader();
+    r.onload = (e) => {
+      docFiles[kind] = e.target.result;
+      prevEl.textContent = "✅ Uploaded PDF: " + f.name;
+    };
+    r.readAsDataURL(f);
+  }
+}
 let pendingUser = null;
 
 function showTab(t, btn){
@@ -111,6 +151,7 @@ function updateIdLabels(){
   const m = ID_MAP[c] || ID_MAP.OTHER;
   document.getElementById("natIdLbl").textContent = m.lbl;
   document.getElementById("rNatId").placeholder = m.ph;
+  document.getElementById("natFileLbl").textContent = m.up;
 }
 function getReqs(){ try{ return JSON.parse(localStorage.getItem("dp_requests_v1")||"[]"); }catch(_){ return []; } }
 function saveReqs(arr){ localStorage.setItem("dp_requests_v1", JSON.stringify(arr)); }
@@ -122,13 +163,16 @@ function submitReg(){
   const passport = document.getElementById("rPass").value.trim();
   const phone = document.getElementById("rPhone").value.trim();
   const email = document.getElementById("rEmail").value.trim();
-  if(!name || !natId || !passport || !phone || !email){
+  if(!name || !natId || !passport || !phone || !email || !docFiles.nat || !docFiles.pass){
+    alert("All compulsory (*) fields including National ID file and Passport file upload are required."); return;
+  }
+  if(false){
     alert("All compulsory (*) fields including National ID and Passport Number are required.");
     return;
   }
   const reqs = getReqs();
   reqs.unshift({
-    id: Date.now(), country, name, natId, passport, phone, email,
+    id: Date.now(), country, name, natId, passport, phone, email, natDoc: docFiles.nat, passDoc: docFiles.pass,
     status: "pending", username: "", password: "", mustReset: true, createdAt: new Date().toLocaleString()
   });
   saveReqs(reqs);
