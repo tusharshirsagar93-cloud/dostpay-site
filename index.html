@@ -73,29 +73,42 @@
 </style>
 <style id="artha-vault-theme">
   html, body { max-width:100%; overflow-x:hidden; }
-  :root { --royal:#2563eb; --navy:#070b14; }
-  body.dark {
-    --bg:#070b14 !important; --surface:#0f1629 !important; --surface2:#16203a !important;
-    --tile:#16203a !important; --ink:#f8fafc !important; --muted:#94a3b8 !important;
-    --border:#223154 !important; --shadow:0 16px 42px rgba(0,0,0,.55) !important;
+  :root {
+    --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef2f7; --tile:#f8fafc;
+    --ink:#0f172a; --muted:#475569; --border:#e2e8f0; --royal:#1d4ed8; --navy:#0b1f44;
   }
   .topbar {
-    background:linear-gradient(90deg,#070b14 0%,#0d1528 100%) !important;
-    border-bottom:1px solid rgba(212,175,55,.32) !important;
-    color:#f8fafc !important;
+    background:rgba(255,255,255,.92) !important; backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border) !important; color:var(--ink) !important;
   }
-  .topbar .brand, .topbar a, .topbar strong { color:#f8fafc !important; }
+  body.dark {
+    --bg:#060913 !important; --surface:#0d1424 !important; --surface2:#131d33 !important;
+    --tile:#131d33 !important; --ink:#f8fafc !important; --muted:#94a3b8 !important;
+    --border:rgba(212,175,55,.20) !important; --shadow:0 20px 50px rgba(0,0,0,.6) !important;
+    background-image:radial-gradient(ellipse 85% 40% at 50% 0%,rgba(37,99,235,.18),rgba(212,175,55,.07) 45%,transparent 75%) !important;
+  }
+  body.dark .topbar {
+    background:rgba(7,11,20,.92) !important; backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(212,175,55,.28) !important; color:#f8fafc !important;
+  }
+  body.dark .topbar .brand, body.dark .topbar a, body.dark .topbar strong { color:#f8fafc !important; }
   .topbar img[src*="logo.webp"] {
-    box-shadow:0 0 16px rgba(212,175,55,.28), 0 4px 12px rgba(0,0,0,.55) !important;
+    box-shadow:0 0 16px rgba(212,175,55,.25), 0 4px 12px rgba(0,0,0,.35) !important;
     border:1px solid rgba(212,175,55,.35) !important;
   }
-  .btn-primary, button.btn, .btn[style*="1d4ed8"] {
+  .btn-royal, .btn-primary, button.btn, .btn[style*="1d4ed8"] {
     background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 65%,#1e40af 100%) !important;
-    border:1px solid rgba(212,175,55,.35) !important;
-    box-shadow:0 8px 22px rgba(37,99,235,.28) !important;
+    border:1px solid rgba(212,175,55,.32) !important;
+    box-shadow:0 8px 24px rgba(37,99,235,.32) !important;
   }
-  body.dark .card, body.dark .panel {
-    border-color:rgba(212,175,55,.18) !important;
+  body.dark .card, body.dark .panel, body.dark .calc-card {
+    background:linear-gradient(180deg,rgba(15,23,42,.95),rgba(10,15,28,.98)) !important;
+    border:1px solid rgba(212,175,55,.22) !important;
+  }
+  #savingsStrip {
+    margin:10px 0 12px; padding:9px 12px; border-radius:10px; font-size:12px; font-weight:700;
+    background:rgba(16,185,129,.12); color:#10b981; border:1px solid rgba(16,185,129,.3);
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
   }
 </style>
 </head>
@@ -356,7 +369,7 @@ function toggleTheme(){
   document.body.classList.toggle("dark");
   const d = document.body.classList.contains("dark");
   document.getElementById("themeBtn").textContent = d ? "☀️" : "🌙";
-  try{ localStorage.setItem("dp_theme", d ? "dark" : "light"); }catch(_){}
+  try{ localStorage.setItem("dp_theme_v2", d ? "dark" : "light"); }catch(_){}
 }
 function swapDir(){
   const cfg = COUNTRY_CFG[activeCountry] || COUNTRY_CFG.IN;
@@ -392,18 +405,53 @@ function submitKyc(){
 }
 (async function(){
   try{
-    if(localStorage.getItem("dp_theme") !== "light") toggleTheme();
+    if(localStorage.getItem("dp_theme_v2") !== "light") toggleTheme();
     if(localStorage.getItem("dp_kyc") === "verified") document.getElementById("kycBadge").textContent = "✓ KYC Verified";
   }catch(_){}
   try{
     const sms = localStorage.getItem("dp_sms_notice");
     if(sms){ document.getElementById("smsText").textContent = sms; document.getElementById("smsBanner").style.display = "flex"; }
   }catch(_){}
-  try{
-    const r = await fetch("https://open.er-api.com/v6/latest/RUB");
-    const d = await r.json();
-    if(d && d.rates){ Object.assign(rubRates, d.rates); applyCountryBanks(activeCountry); document.getElementById("rateStatus").textContent = "● Live Rate"; }
-  }catch(_){}
+    async function refreshLiveRates(){
+    try{
+      const r = await fetch("https://open.er-api.com/v6/latest/RUB?t=" + Date.now(), {cache:"no-store"});
+      const d = await r.json();
+      if(d && d.rates){
+        Object.assign(rubRates, d.rates);
+        applyCountryBanks(activeCountry);
+        const tm = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+        const rs = document.getElementById("rateStatus");
+        if(rs) rs.textContent = "● Live • " + tm;
+      }
+    }catch(_){}
+  }
+  await refreshLiveRates();
+  setInterval(refreshLiveRates, 60000);
+  if(typeof calc === "function"){
+    const _baseCalc = calc;
+    window.calc = function(){
+      _baseCalc();
+      try{
+        const outEl = document.getElementById("outAmt");
+        if(!outEl) return;
+        const net = parseFloat(String(outEl.textContent||"0").replace(/[^0-9.]/g,"")) || 0;
+        const extra = Math.round(net * 0.06);
+        const sym = (typeof dir !== "undefined" && dir === "INR_RUB") ? "₽" : ((COUNTRY_CFG[activeCountry]||{}).sym || "₹");
+        let st = document.getElementById("savingsStrip");
+        if(!st){
+          st = document.createElement("div");
+          st.id = "savingsStrip";
+          const card = outEl.closest(".card") || outEl.parentElement.parentElement;
+          const btn = card && card.querySelector("button, a.btn-royal, a.btn");
+          if(btn && btn.parentElement) btn.parentElement.insertBefore(st, btn);
+        }
+        if(st && extra > 0){
+          st.innerHTML = `<span>⚡ ArthaPay Savings vs Banks (~7.5%)</span><span>+${sym}${extra.toLocaleString()} extra</span>`;
+        }
+      }catch(_){}
+    };
+    window.calc();
+  }
   applyUserSession();
   calc();
 })();
