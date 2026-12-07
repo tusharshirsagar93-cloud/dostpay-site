@@ -43,40 +43,50 @@
 <style id="artha-vault-theme">
   html, body { max-width:100%; overflow-x:hidden; }
   :root {
-    --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef2f7; --tile:#f8fafc;
-    --ink:#0f172a; --muted:#475569; --border:#e2e8f0; --royal:#1d4ed8; --navy:#0b1f44;
+    --bg:#f2f4f8; --surface:#ffffff; --surface2:#e9edf5; --tile:#eef2f7;
+    --ink:#0f172a; --muted:#475569; --border:rgba(180,139,53,.28);
+    --royal:#b48b35; --navy:#0a0d12;
   }
   .topbar {
     background:rgba(255,255,255,.92) !important; backdrop-filter:blur(12px);
     border-bottom:1px solid var(--border) !important; color:var(--ink) !important;
   }
   body.dark {
-    --bg:#060913 !important; --surface:#0d1424 !important; --surface2:#131d33 !important;
-    --tile:#131d33 !important; --ink:#f8fafc !important; --muted:#94a3b8 !important;
-    --border:rgba(212,175,55,.20) !important; --shadow:0 20px 50px rgba(0,0,0,.6) !important;
-    background-image:radial-gradient(ellipse 85% 40% at 50% 0%,rgba(37,99,235,.18),rgba(212,175,55,.07) 45%,transparent 75%) !important;
+    --bg:#0a0d12 !important; --surface:#121721 !important; --surface2:#181f2c !important;
+    --tile:#181f2c !important; --ink:#f1f5f9 !important; --muted:#9ca3af !important;
+    --border:rgba(212,175,55,.22) !important; --royal:#e6c465 !important;
+    --shadow:0 24px 55px rgba(0,0,0,.55) !important;
+    background-color:#0a0d12 !important;
+    background-image:radial-gradient(ellipse 80% 45% at 50% 0%,rgba(30,58,138,.22),rgba(212,175,55,.07) 45%,transparent 75%) !important;
   }
   body.dark .topbar {
-    background:rgba(7,11,20,.92) !important; backdrop-filter:blur(14px);
-    border-bottom:1px solid rgba(212,175,55,.28) !important; color:#f8fafc !important;
+    background:rgba(10,13,18,.90) !important; backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(212,175,55,.28) !important; color:#f1f5f9 !important;
   }
-  body.dark .topbar .brand, body.dark .topbar a, body.dark .topbar strong { color:#f8fafc !important; }
+  body.dark .topbar .brand, body.dark .topbar a, body.dark .topbar strong { color:#f1f5f9 !important; }
   .topbar img[src*="logo.webp"] {
-    box-shadow:0 0 16px rgba(212,175,55,.25), 0 4px 12px rgba(0,0,0,.35) !important;
-    border:1px solid rgba(212,175,55,.35) !important;
+    box-shadow:0 0 16px rgba(212,175,55,.26), 0 4px 12px rgba(0,0,0,.4) !important;
+    border:1px solid rgba(212,175,55,.38) !important;
   }
-  .btn-royal, .btn-primary, button.btn, .btn[style*="1d4ed8"] {
-    background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 65%,#1e40af 100%) !important;
-    border:1px solid rgba(212,175,55,.32) !important;
-    box-shadow:0 8px 24px rgba(37,99,235,.32) !important;
+  .btn-royal, .btn-primary, button.btn {
+    background:linear-gradient(135deg,#e6c465 0%,#c89b3c 100%) !important;
+    color:#0a0d12 !important; font-weight:800 !important; border:none !important;
+    box-shadow:0 8px 24px rgba(200,155,60,.28) !important;
   }
   body.dark .card, body.dark .panel, body.dark .calc-card {
-    background:linear-gradient(180deg,rgba(15,23,42,.95),rgba(10,15,28,.98)) !important;
+    background:linear-gradient(180deg,rgba(18,23,33,.96),rgba(12,16,24,.99)) !important;
     border:1px solid rgba(212,175,55,.22) !important;
   }
+  body.dark .tab.active {
+    background:#181f2c !important; color:#e6c465 !important;
+    border:1px solid rgba(212,175,55,.32) !important;
+  }
+  #savingsStrip, body.dark .badge-green, body.dark .pill {
+    background:rgba(212,175,55,.12) !important; color:#ecc96d !important;
+    border:1px solid rgba(212,175,55,.32) !important;
+  }
   #savingsStrip {
-    margin:10px 0 12px; padding:9px 12px; border-radius:10px; font-size:12px; font-weight:700;
-    background:rgba(16,185,129,.12); color:#10b981; border:1px solid rgba(16,185,129,.3);
+    margin:10px 0 12px; padding:10px 12px; border-radius:11px; font-size:12px; font-weight:700;
     display:flex; justify-content:space-between; align-items:center; gap:8px;
   }
 </style>
@@ -138,7 +148,7 @@ function toggleTheme(){
   const d = document.body.classList.contains("dark");
   const b = document.getElementById("themeBtn");
   if(b) b.textContent = d ? "☀️" : "🌙";
-  try{ localStorage.setItem("dp_theme_v2", d ? "dark" : "light"); }catch(_){}
+  try{ localStorage.setItem("dp_theme_v3", d ? "dark" : "light"); }catch(_){}
 }
 async function unlockAdmin(){
   const err = document.getElementById("gateErr");
@@ -311,7 +321,7 @@ async function render(){
     </div>`;
 }
 
-try{ if(localStorage.getItem("dp_theme_v2") !== "light") toggleTheme(); }catch(_){}
+try{ if(localStorage.getItem("dp_theme_v3") !== "light") toggleTheme(); }catch(_){}
 if(sessionStorage.getItem("dp_adm_ok") === "1") showDesk();
 </script>
 </body>
