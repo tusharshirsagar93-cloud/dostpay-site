@@ -111,23 +111,39 @@ function viewDoc(id, kind){
   const r = getReqs().find(x => x.id === id);
   if(!r) return;
   const src = kind === "nat" ? r.natDoc : r.passDoc;
-  document.getElementById("docTitle").textContent = (kind === "nat" ? "National ID: " : "Passport: ") + r.name;
+  document.getElementById("docTitle").textContent = (kind === "nat" ? "Verify National ID: " : "Verify Passport: ") + r.name;
   const body = document.getElementById("docBody");
   body.innerHTML = "";
+  const info = document.createElement("div");
+  info.style.cssText = "text-align:left;background:#f1f5f9;color:#0f172a;padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:13px;line-height:1.5;";
+  info.innerHTML = `<b>Typed by Candidate — Cross-Check with Photo:</b><br>Name: <b>${esc(r.name)}</b> · Country: <b>${esc(r.country)}</b><br>National ID: <b>${esc(r.natId)}</b> · Passport: <b>${esc(r.passport)}</b>`;
+  body.appendChild(info);
   if(!src){
-    body.textContent = "No document uploaded.";
+    const p = document.createElement("p"); p.textContent = "No document uploaded."; body.appendChild(p);
   } else if(src.startsWith("data:application/pdf")){
     const fr = document.createElement("iframe");
-    fr.src = src; fr.style.cssText = "width:100%;height:70vh;border:none;";
+    fr.src = src; fr.style.cssText = "width:100%;height:65vh;border:none;";
     body.appendChild(fr);
   } else if(src.startsWith("data:image/jpeg") || src.startsWith("data:image/png") || src.startsWith("data:image/webp")){
     const im = document.createElement("img");
     im.src = src; im.style.cssText = "max-width:100%;border-radius:10px;border:1px solid #e2e8f0;";
     body.appendChild(im);
   } else {
-    body.textContent = "Blocked unsafe file type.";
+    const p = document.createElement("p"); p.textContent = "Blocked unsafe file type."; body.appendChild(p);
   }
   document.getElementById("docModal").style.display = "flex";
+}
+
+function rejectReq(id){
+  const reqs = getReqs();
+  const idx = reqs.findIndex(x => x.id === id);
+  if(idx < 0) return;
+  const inp = document.getElementById("rej_" + id);
+  const reason = (inp && inp.value.trim()) || "Document / Data mismatch — please re-submit";
+  reqs[idx].status = "rejected";
+  reqs[idx].rejectReason = reason;
+  saveReqs(reqs);
+  render();
 }
 
 function approve(id){
@@ -155,14 +171,17 @@ function render(){
   }
   document.getElementById("list").innerHTML = reqs.map(r => {
     const isApp = r.status === "approved";
+    const isRej = r.status === "rejected";
+    const badgeCls = isApp ? "app" : "pen";
+    const badgeTxt = isApp ? "✅ Approved" : (isRej ? "❌ Rejected" : "⏳ Pending Verification");
     const waText = encodeURIComponent(`DostPay Account Approved!\nUsername: ${r.username}\nTemporary Password: ${r.password}\nLogin at: ${location.origin}/login`);
     return `
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <div><strong style="font-size:16px;">${esc(r.name)}</strong> <span style="color:#64748b;font-size:13px;">(${esc(r.country)})</span></div>
-          <span class="badge ${isApp?"app":"pen"}">${isApp?"✅ Approved":"⏳ Pending Verification"}</span>
+          <span class="badge ${badgeCls}">${badgeTxt}</span>
         </div>
-        <div style="font-size:13px;color:#334155;line-height:1.6;">
+        <div style="font-size:13px;line-height:1.6;">
           National ID: <b>${esc(r.natId)}</b> · Passport: <b>${esc(r.passport)}</b><br>
           Phone: <b>${esc(r.phone)}</b> · Email: <b>${esc(r.email)}</b>
           <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
@@ -177,7 +196,12 @@ function render(){
               <a class="btn btn-wa" href="https://wa.me/${esc(r.phone).replace(/[^0-9]/g,'')}?text=${waText}" target="_blank" rel="noopener noreferrer">📱 Send Credentials via WhatsApp</a>
             </div>
           </div>
-        ` : `<div style="margin-top:10px;"><button class="btn btn-ok" onclick="approve(${Number(r.id)})">✅ Verify & Generate Credentials</button></div>`}
+        ` : (isRej ? `<div class="cred-box" style="color:#dc2626;border-color:#fca5a5;">Rejected: <b>${esc(r.rejectReason)}</b></div>` : `
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-ok" onclick="approve(${Number(r.id)})">✅ Verify & Approve</button>
+            <input id="rej_${Number(r.id)}" placeholder="Reject reason (e.g. Mismatch / Blur)" style="flex:1;min-width:170px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;" />
+            <button class="btn" style="background:#dc2626;color:#fff;" onclick="rejectReq(${Number(r.id)})">❌ Reject</button>
+          </div>`)}
       </div>`;
   }).join("");
 }

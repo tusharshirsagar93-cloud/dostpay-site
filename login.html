@@ -187,29 +187,45 @@ function updateIdLabels(){
 function getReqs(){ try{ return JSON.parse(localStorage.getItem("dp_requests_v1")||"[]"); }catch(_){ return []; } }
 function saveReqs(arr){ localStorage.setItem("dp_requests_v1", JSON.stringify(arr)); }
 
+function validateKycData(country, name, natId, passport, phone, email){
+  if(name.length < 3) return "Enter full name (min 3 characters).";
+  const nid = natId.replace(/[\s-]/g, "");
+  if(country === "IN" && !/^\d{12}$/.test(nid)) return "India Aadhaar must be exact 12 digits.";
+  if(country === "PK" && !/^\d{13}$/.test(nid)) return "Pakistan CNIC must be exact 13 digits.";
+  if(country === "BD" && !/^(\d{10}|\d{17})$/.test(nid)) return "Bangladesh NID must be 10 or 17 digits.";
+  if(country === "LK" && !/^(\d{12}|\d{9}[VX])$/i.test(nid)) return "Sri Lanka NIC must be 12 digits or 9 digits + V/X.";
+  if(country === "NP" && !/^[A-Za-z0-9\-\/]{6,20}$/.test(natId.trim())) return "Nepal Citizenship/NID must be at least 6 characters.";
+  if(country === "OTHER" && natId.trim().length < 5) return "Enter valid National ID (min 5 characters).";
+  if(!/^[A-Za-z0-9]{6,12}$/.test(passport.replace(/\s+/g, ""))) return "Passport Number must be 6-12 letters/digits.";
+  const pDigits = phone.replace(/[^\d]/g, "");
+  if(pDigits.length < 8 || pDigits.length > 15) return "Enter valid mobile number (8-15 digits with country code).";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Enter a valid Email address.";
+  if(!docFiles.nat || !docFiles.pass) return "Please upload BOTH National ID and Passport Photo/PDF.";
+  return "";
+}
+
 function submitReg(){
   const country = document.getElementById("rCountry").value;
   const name = document.getElementById("rName").value.trim();
   const natId = document.getElementById("rNatId").value.trim();
-  const passport = document.getElementById("rPass").value.trim();
+  const passport = document.getElementById("rPass").value.trim().toUpperCase();
   const phone = document.getElementById("rPhone").value.trim();
   const email = document.getElementById("rEmail").value.trim();
-  if(!name || !natId || !passport || !phone || !email || !docFiles.nat || !docFiles.pass){
-    alert("All compulsory (*) fields including National ID file and Passport file upload are required."); return;
-  }
-  if(false){
-    alert("All compulsory (*) fields including National ID and Passport Number are required.");
+  const msg = document.getElementById("regMsg");
+  const err = validateKycData(country, name, natId, passport, phone, email);
+  if(err){
+    msg.className = "alert wait";
+    msg.textContent = "⚠️ " + err;
     return;
   }
   const reqs = getReqs();
   reqs.unshift({
     id: Date.now(), country, name, natId, passport, phone, email, natDoc: docFiles.nat, passDoc: docFiles.pass,
-    status: "pending", username: "", password: "", mustReset: true, createdAt: new Date().toLocaleString()
+    status: "pending", rejectReason: "", username: "", password: "", mustReset: true, createdAt: new Date().toLocaleString()
   });
   saveReqs(reqs);
-  const msg = document.getElementById("regMsg");
-  msg.className = "alert wait";
-  msg.innerHTML = `⏳ <b>Approval Request Sent!</b><br>Your KYC (${ID_MAP[country].lbl.replace(' *','')} & Passport) is pending company verification. Once an employee approves in <a href="/admin" style="font-weight:800;color:#1d4ed8;">Employee Verify Desk</a>, you will get your Username & Temporary Password.`;
+  msg.className = "alert ok";
+  msg.innerHTML = `⏳ <b>Approval Request Sent!</b><br>Your KYC (${esc(ID_MAP[country].lbl.replace(' *',''))} & Passport) is pending company verification. Once approved, you will receive Username & Temporary Password.`;
 }
 
 async function doCandLogin(){
