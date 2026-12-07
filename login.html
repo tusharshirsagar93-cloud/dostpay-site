@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DostPay — Candidate Registration, Login & Password Reset</title>
+<title>ArthaPay — Candidate Registration, Login & Password Reset</title>
+<link rel="icon" type="image/webp" href="logo.webp">
 <style>
   :root { --bg:#f8fafc; --surface:#fff; --surface2:#f1f5f9; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0; --royal:#1d4ed8; --green:#059669; --green-bg:#ecfdf5; --amber:#d97706; --amber-bg:#fffbeb; }
     body.dark { --bg:#091124; --surface:#111c38; --surface2:#17254a; --ink:#f1f5f9; --muted:#94a3b8; --border:#233563; --green-bg:rgba(5,150,105,.18); --amber-bg:rgba(217,119,6,.18); }
@@ -29,7 +30,7 @@
 </head>
 <body>
 <div class="topbar">
-  <a href="/" class="brand"><img src="logo.webp" alt="DP" style="width:36px;height:36px;border-radius:10px;" onerror="this.style.display='none'"> DostPay</a>
+  <a href="/" class="brand"><img src="logo.webp" alt="DP" style="width:36px;height:36px;border-radius:10px;" onerror="this.style.display='none'"> ArthaPay</a>
   <div style="display:flex;gap:8px;">
     <button id="themeBtn" onclick="toggleTheme()" style="border:1px solid var(--border);background:var(--surface2);color:var(--ink);padding:7px 11px;border-radius:8px;cursor:pointer;font-weight:700;">🌙</button>
     <a href="/" style="font-size:12px;font-weight:700;color:var(--ink);text-decoration:none;padding:7px 12px;background:var(--surface2);border-radius:8px;">← Home</a>
@@ -80,7 +81,7 @@
     <!-- LOGIN FORM -->
     <div id="secLog" class="hidden">
       <h2 style="font-size:19px;font-weight:900;margin-bottom:4px;">Candidate Login</h2>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Enter the Username & Temporary Password sent by DostPay verification team.</p>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Enter the Username & Temporary Password sent by ArthaPay verification team.</p>
       <div class="fg"><label>Username *</label><input id="lUser" placeholder="Candidate ID or admin" /></div>
       <div class="fg"><label>Password *</label><input id="lPass" type="password" placeholder="Enter password" /></div>
       <button class="btn-royal" onclick="doCandLogin()">Login →</button>
@@ -90,7 +91,7 @@
     <!-- MANDATORY FIRST-LOGIN PASSWORD RESET -->
     <div id="secReset" class="hidden">
       <h2 style="font-size:19px;font-weight:900;margin-bottom:4px;">Reset Temporary Password</h2>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">For your security, please set your own new password before entering DostPay.</p>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">For your security, please set your own new password before entering ArthaPay.</p>
       <div class="fg"><label>Old (Temporary) Password *</label><input id="oldPwd" type="password" /></div>
       <div class="fg"><label>New Password *</label><input id="newPwd" type="password" placeholder="Min 6 characters" /></div>
       <div class="fg"><label>Confirm New Password *</label><input id="confPwd" type="password" /></div>
@@ -120,7 +121,7 @@ function recordFail(uObj){
     localStorage.setItem("dp_lock_until", String(Date.now() + 1800000));
     localStorage.setItem("dp_fails","0");
     const ph = (uObj && uObj.phone) ? uObj.phone : "registered mobile";
-    const sms = `🚨 Security SMS Alert sent to ${ph}: 3 failed login attempts detected on your DostPay account. Locked for 30 minutes.`;
+    const sms = `🚨 Security SMS Alert sent to ${ph}: 3 failed login attempts detected on your ArthaPay account. Locked for 30 minutes.`;
     localStorage.setItem("dp_sec_sms", sms);
     return sms;
   }
@@ -311,7 +312,7 @@ async function doResetPwd(){
     const safeUser = { id:reqs[idx].id, country:reqs[idx].country, name:reqs[idx].name, phone:reqs[idx].phone, email:reqs[idx].email, username:reqs[idx].username };
     localStorage.setItem("dp_user_v1", JSON.stringify(safeUser));
     localStorage.setItem("dp_kyc", "verified");
-    localStorage.setItem("dp_sms_notice", `📱 SMS sent to ${reqs[idx].phone}: Your DostPay password reset successfully!`);
+    localStorage.setItem("dp_sms_notice", `📱 SMS sent to ${reqs[idx].phone}: Your ArthaPay password reset successfully!`);
   }
   location.href = "/";
 }

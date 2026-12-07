@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DostPay — Cross-Border INR ⇄ RUB Transfers for Students & Workers</title>
+<title>ArthaPay — Cross-Border INR ⇄ RUB Transfers for Students & Workers</title>
+<link rel="icon" type="image/webp" href="logo.webp">
 <style>
   :root {
     --bg:#f8fafc; --surface:#ffffff; --surface2:#f1f5f9; --ink:#0f172a;
@@ -75,7 +76,7 @@
 
 <div class="topbar">
   <div class="topbar-in">
-    <a href="#" class="brand"><img src="logo.webp" alt="DostPay" style="width:40px;height:40px;border-radius:11px;display:block;box-shadow:0 3px 10px rgba(29,78,216,.22);" /><span>DostPay</span></a>
+    <a href="#" class="brand"><img src="logo.webp" alt="ArthaPay" style="width:40px;height:40px;border-radius:11px;display:block;box-shadow:0 3px 10px rgba(29,78,216,.22);" /><span>ArthaPay</span></a>
     <div class="nav">
       <a href="#send" class="active">Send Money</a>
       <a href="#features">Features</a>
@@ -186,18 +187,18 @@
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <div>
         <h2 id="dashTitle" style="font-size:20px;font-weight:900;">Desktop Web Dashboard</h2>
-        <p style="font-size:13px;color:var(--muted);">Synced with your DostPay Android App — manage wallets, cards, KYC & transfers from any browser.</p>
+        <p style="font-size:13px;color:var(--muted);">Synced with your ArthaPay Android App — manage wallets, cards, KYC & transfers from any browser.</p>
       </div>
       <span class="live-tag" id="kycBadge">⏳ KYC Pending</span>
     </div>
     <div class="portal-grid">
       <div class="virt-card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;"><img src="logo.webp" alt="DP" style="width:24px;height:24px;border-radius:7px;display:block;" /> DostPay Virtual MIR</span>
+          <span style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;"><img src="logo.webp" alt="DP" style="width:24px;height:24px;border-radius:7px;display:block;" /> ArthaPay Virtual MIR</span>
           <button onclick="toggleCard()" style="background:rgba(255,255,255,.2);color:#fff;border:none;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;" id="maskBtn">👁 Show Card</button>
         </div>
         <div style="font-size:20px;font-weight:800;letter-spacing:2px;margin:14px 0 4px;" id="cardNum">2200 •••• •••• 4892</div>
-        <div id="cardHolder" style="font-size:12px;color:#bfdbfe;font-weight:700;margin-bottom:10px;">DOSTPAY MEMBER</div>
+        <div id="cardHolder" style="font-size:12px;color:#bfdbfe;font-weight:700;margin-bottom:10px;">ARTHAPAY MEMBER</div>
         <div style="display:flex;justify-content:space-between;font-size:13px;">
           <span>Balance: <b>₽48,500.00</b></span>
           <span>INR Wallet: <b>₹24,200</b></span>
@@ -298,7 +299,7 @@ function applyUserSession(){
     if(lb){ lb.textContent = "Log In"; lb.style.background = ""; lb.style.color = ""; lb.style.borderColor = ""; }
     if(lo) lo.style.display = "none";
     if(dt) dt.textContent = "Desktop Web Dashboard";
-    if(ch) ch.textContent = "DOSTPAY MEMBER";
+    if(ch) ch.textContent = "ARTHAPAY MEMBER";
   }
 }
 function doLogin(){
