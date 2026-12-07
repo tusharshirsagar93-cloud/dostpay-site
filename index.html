@@ -212,35 +212,6 @@
   </div>
 </div>
 
-<div class="modal-bg" id="loginModal">
-  <div class="modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <h3>DostPay Login & Profile</h3>
-      <button class="btn-ghost" style="padding:4px 9px;" onclick="closeModal('loginModal')">✕</button>
-    </div>
-    <div class="fg"><label>Full Name *</label><input id="loginName" placeholder="e.g. Hemant / Raj" /></div>
-    <div class="fg"><label>Phone / WhatsApp *</label><input id="otpUser" placeholder="+91 / +7 ..." /></div>
-    <div class="fg"><label>Email</label><input id="loginEmail" type="email" placeholder="you@example.com" /></div>
-    <div class="fg"><label>6-Digit OTP *</label><input id="otpCode" placeholder="Enter 123456" /></div>
-    <div style="display:flex;gap:8px;">
-      <button class="btn-ghost" type="button" onclick="resetLoginForm()">Reset</button>
-      <button class="btn-royal" style="flex:1;" type="button" onclick="doLogin()">Verify & Login →</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="kycModal">
-  <div class="modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <h3>Passport & Aadhaar KYC</h3>
-      <button class="btn-ghost" style="padding:4px 9px;" onclick="closeModal('kycModal')">✕</button>
-    </div>
-    <div class="fg"><label>Document Type</label><select><option>Indian Passport + Aadhaar</option><option>Russian Migration Card + Visa</option></select></div>
-    <div class="fg"><label>Document Number</label><input id="kycDoc" placeholder="e.g. Z1234567" /></div>
-    <button class="btn-royal" style="width:100%;" onclick="submitKyc()">Submit KYC →</button>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>

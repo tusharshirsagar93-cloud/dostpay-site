@@ -6,6 +6,8 @@
 <title>DostPay — Candidate Registration, Login & Password Reset</title>
 <style>
   :root { --bg:#f8fafc; --surface:#fff; --surface2:#f1f5f9; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0; --royal:#1d4ed8; --green:#059669; --green-bg:#ecfdf5; --amber:#d97706; --amber-bg:#fffbeb; }
+    body.dark { --bg:#091124; --surface:#111c38; --surface2:#17254a; --ink:#f1f5f9; --muted:#94a3b8; --border:#233563; --green-bg:rgba(5,150,105,.18); --amber-bg:rgba(217,119,6,.18); }
+  body.dark .tab.active { background:#1e293b; color:#60a5fa; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; }
   .topbar { background:var(--surface); border-bottom:1px solid var(--border); padding:12px 18px; display:flex; justify-content:space-between; align-items:center; }
@@ -29,6 +31,7 @@
 <div class="topbar">
   <a href="/" class="brand"><img src="logo.webp" alt="DP" style="width:36px;height:36px;border-radius:10px;" onerror="this.style.display='none'"> DostPay</a>
   <div style="display:flex;gap:8px;">
+    <button id="themeBtn" onclick="toggleTheme()" style="border:1px solid var(--border);background:var(--surface2);color:var(--ink);padding:7px 11px;border-radius:8px;cursor:pointer;font-weight:700;">🌙</button>
     <a href="/" style="font-size:12px;font-weight:700;color:var(--ink);text-decoration:none;padding:7px 12px;background:var(--surface2);border-radius:8px;">← Home</a>
   </div>
 </div>
@@ -37,7 +40,7 @@
   <div class="card">
     <div class="tabs" id="authTabs">
       <button class="tab active" onclick="showTab('reg', this)">1. Candidate Register</button>
-      <button class="tab" onclick="showTab('log', this)">2. Candidate Login</button>
+      <button class="tab" onclick="showTab('log', this)">2. Login (User / Staff)</button>
     </div>
 
     <!-- REGISTER FORM -->
@@ -78,7 +81,7 @@
     <div id="secLog" class="hidden">
       <h2 style="font-size:19px;font-weight:900;margin-bottom:4px;">Candidate Login</h2>
       <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Enter the Username & Temporary Password sent by DostPay verification team.</p>
-      <div class="fg"><label>Username *</label><input id="lUser" placeholder="e.g. dp_hemant_1234" /></div>
+      <div class="fg"><label>Username *</label><input id="lUser" placeholder="Candidate ID or admin" /></div>
       <div class="fg"><label>Password *</label><input id="lPass" type="password" placeholder="Enter password" /></div>
       <button class="btn-royal" onclick="doCandLogin()">Login →</button>
       <div id="logMsg" class="alert"></div>
@@ -215,6 +218,18 @@ async function doCandLogin(){
   if(waitSec > 0){ const sSms = localStorage.getItem("dp_sec_sms")||""; msg.className="alert wait"; msg.textContent=`🔒 Account locked for ${fmtWait(waitSec)}. ${sSms}`; return; }
   const u = document.getElementById("lUser").value.trim();
   const p = document.getElementById("lPass").value;
+  if(u.toLowerCase() === "admin" || u.toLowerCase() === "dostadmin"){
+    if((await sha256("DP_SALT_2026:" + p)) === "89cc100c3ee855ef208fe73296739c011a7bf566474b492022c80ef1b37c3a30"){
+      clearFails();
+      sessionStorage.setItem("dp_adm_ok", "1");
+      location.href = "/admin";
+      return;
+    }
+    const sms = recordFail({phone:"Admin mobile"});
+    msg.className="alert wait";
+    msg.textContent = sms || "Invalid Admin passcode.";
+    return;
+  }
   const reqs = getReqs();
   const found = reqs.find(x => x.username.toLowerCase() === u.toLowerCase() && x.status === "approved");
   if(!found){ const sms = recordFail(null); msg.className="alert wait"; msg.textContent = sms || "Invalid credentials or pending approval."; return; }
