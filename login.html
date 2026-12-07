@@ -283,6 +283,16 @@ async function doResetPwd(){
   location.href = "/";
 }
 updateIdLabels();
+
+function toggleTheme(){
+  document.body.classList.toggle("dark");
+  const d = document.body.classList.contains("dark");
+  const b = document.getElementById("themeBtn");
+  if(b) b.textContent = d ? "☀️" : "🌙";
+  try{ localStorage.setItem("dp_theme", d ? "dark" : "light"); }catch(_){}
+}
+try{ if(localStorage.getItem("dp_theme") === "dark") toggleTheme(); }catch(_){}
+
 </script>
 </body>
 </html>
