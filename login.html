@@ -27,6 +27,33 @@
   .alert.wait { background:var(--amber-bg); color:var(--amber); border:1px solid #fde68a; display:block; }
   .hidden { display:none !important; }
 </style>
+<style id="artha-vault-theme">
+  html, body { max-width:100%; overflow-x:hidden; }
+  :root { --royal:#2563eb; --navy:#070b14; }
+  body.dark {
+    --bg:#070b14 !important; --surface:#0f1629 !important; --surface2:#16203a !important;
+    --tile:#16203a !important; --ink:#f8fafc !important; --muted:#94a3b8 !important;
+    --border:#223154 !important; --shadow:0 16px 42px rgba(0,0,0,.55) !important;
+  }
+  .topbar {
+    background:linear-gradient(90deg,#070b14 0%,#0d1528 100%) !important;
+    border-bottom:1px solid rgba(212,175,55,.32) !important;
+    color:#f8fafc !important;
+  }
+  .topbar .brand, .topbar a, .topbar strong { color:#f8fafc !important; }
+  .topbar img[src*="logo.webp"] {
+    box-shadow:0 0 16px rgba(212,175,55,.28), 0 4px 12px rgba(0,0,0,.55) !important;
+    border:1px solid rgba(212,175,55,.35) !important;
+  }
+  .btn-primary, button.btn, .btn[style*="1d4ed8"] {
+    background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 65%,#1e40af 100%) !important;
+    border:1px solid rgba(212,175,55,.35) !important;
+    box-shadow:0 8px 22px rgba(37,99,235,.28) !important;
+  }
+  body.dark .card, body.dark .panel {
+    border-color:rgba(212,175,55,.18) !important;
+  }
+</style>
 </head>
 <body>
 <div class="topbar">
@@ -325,7 +352,7 @@ function toggleTheme(){
   if(b) b.textContent = d ? "☀️" : "🌙";
   try{ localStorage.setItem("dp_theme", d ? "dark" : "light"); }catch(_){}
 }
-try{ if(localStorage.getItem("dp_theme") === "dark") toggleTheme(); }catch(_){}
+try{ if(localStorage.getItem("dp_theme") !== "light") toggleTheme(); }catch(_){}
 
 </script>
 </body>
