@@ -184,8 +184,25 @@ function updateIdLabels(){
   document.getElementById("rNatId").placeholder = m.ph;
   document.getElementById("natFileLbl").textContent = m.up;
 }
-function getReqs(){ try{ return JSON.parse(localStorage.getItem("dp_requests_v1")||"[]"); }catch(_){ return []; } }
-function saveReqs(arr){ localStorage.setItem("dp_requests_v1", JSON.stringify(arr)); }
+const DP_RTDB = "https://dostpay-live-9891-default-rtdb.asia-southeast1.firebasedatabase.app/dostpay_requests.json";
+async function getReqs(){
+  try{
+    const r = await fetch(DP_RTDB + "?t=" + Date.now(), {cache:"no-store"});
+    if(r.ok){
+      const d = await r.json();
+      const arr = Array.isArray(d) ? d : (d && typeof d === "object" ? Object.values(d) : []);
+      localStorage.setItem("dp_requests_v1", JSON.stringify(arr));
+      return arr;
+    }
+  }catch(_){}
+  try{ return JSON.parse(localStorage.getItem("dp_requests_v1")||"[]"); }catch(_){ return []; }
+}
+async function saveReqs(arr){
+  localStorage.setItem("dp_requests_v1", JSON.stringify(arr));
+  try{
+    await fetch(DP_RTDB, {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(arr)});
+  }catch(_){}
+}
 
 function validateKycData(country, name, natId, passport, phone, email){
   if(name.length < 3) return "Enter full name (min 3 characters).";
@@ -204,7 +221,7 @@ function validateKycData(country, name, natId, passport, phone, email){
   return "";
 }
 
-function submitReg(){
+async function submitReg(){
   const country = document.getElementById("rCountry").value;
   const name = document.getElementById("rName").value.trim();
   const natId = document.getElementById("rNatId").value.trim();
@@ -218,12 +235,12 @@ function submitReg(){
     msg.textContent = "⚠️ " + err;
     return;
   }
-  const reqs = getReqs();
+  const reqs = (await getReqs());
   reqs.unshift({
     id: Date.now(), country, name, natId, passport, phone, email, natDoc: docFiles.nat, passDoc: docFiles.pass,
     status: "pending", rejectReason: "", username: "", password: "", mustReset: true, createdAt: new Date().toLocaleString()
   });
-  saveReqs(reqs);
+  await saveReqs(reqs);
   msg.className = "alert ok";
   msg.innerHTML = `⏳ <b>Approval Request Sent!</b><br>Your KYC (${esc(ID_MAP[country].lbl.replace(' *',''))} & Passport) is pending company verification. Once approved, you will receive Username & Temporary Password.`;
 }
@@ -246,7 +263,7 @@ async function doCandLogin(){
     msg.textContent = sms || "Invalid Admin passcode.";
     return;
   }
-  const reqs = getReqs();
+  const reqs = (await getReqs());
   const found = reqs.find(x => x.username.toLowerCase() === u.toLowerCase() && x.status === "approved");
   if(!found){ const sms = recordFail(null); msg.className="alert wait"; msg.textContent = sms || "Invalid credentials or pending approval."; return; }
   let ok = false;
@@ -283,14 +300,14 @@ async function doResetPwd(){
   if(np !== cp){ msg.className="alert wait"; msg.textContent="New password and Confirm password do not match."; return; }
   const salt = Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b=>b.toString(16).padStart(2,"0")).join("");
   const pwdHash = await sha256(salt + ":" + np);
-  const reqs = getReqs();
+  const reqs = (await getReqs());
   const idx = reqs.findIndex(x => x.id === pendingUser.id);
   if(idx >= 0){
     reqs[idx].password = "";
     reqs[idx].salt = salt;
     reqs[idx].pwdHash = pwdHash;
     reqs[idx].mustReset = false;
-    saveReqs(reqs);
+    await saveReqs(reqs);
     const safeUser = { id:reqs[idx].id, country:reqs[idx].country, name:reqs[idx].name, phone:reqs[idx].phone, email:reqs[idx].email, username:reqs[idx].username };
     localStorage.setItem("dp_user_v1", JSON.stringify(safeUser));
     localStorage.setItem("dp_kyc", "verified");

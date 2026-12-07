@@ -138,11 +138,28 @@ function showDesk(){
   document.getElementById("admLockBtn").style.display = "inline-block";
   render();
 }
-function getReqs(){ try{ return JSON.parse(localStorage.getItem("dp_requests_v1")||"[]"); }catch(_){ return []; } }
-function saveReqs(arr){ localStorage.setItem("dp_requests_v1", JSON.stringify(arr)); }
+const DP_RTDB = "https://dostpay-live-9891-default-rtdb.asia-southeast1.firebasedatabase.app/dostpay_requests.json";
+async function getReqs(){
+  try{
+    const r = await fetch(DP_RTDB + "?t=" + Date.now(), {cache:"no-store"});
+    if(r.ok){
+      const d = await r.json();
+      const arr = Array.isArray(d) ? d : (d && typeof d === "object" ? Object.values(d) : []);
+      localStorage.setItem("dp_requests_v1", JSON.stringify(arr));
+      return arr;
+    }
+  }catch(_){}
+  try{ return JSON.parse(localStorage.getItem("dp_requests_v1")||"[]"); }catch(_){ return []; }
+}
+async function saveReqs(arr){
+  localStorage.setItem("dp_requests_v1", JSON.stringify(arr));
+  try{
+    await fetch(DP_RTDB, {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(arr)});
+  }catch(_){}
+}
 
-function viewDoc(id, kind){
-  const r = getReqs().find(x => x.id === id);
+async function viewDoc(id, kind){
+  const r = (await getReqs()).find(x => x.id === id);
   if(!r) return;
   const src = kind === "nat" ? r.natDoc : r.passDoc;
   document.getElementById("docTitle").textContent = (kind === "nat" ? "Verify National ID: " : "Verify Passport: ") + r.name;
@@ -161,8 +178,8 @@ function viewDoc(id, kind){
   document.getElementById("docModal").style.display = "flex";
 }
 
-function setStatus(id, st){
-  const reqs = getReqs();
+async function setStatus(id, st){
+  const reqs = (await getReqs());
   const r = reqs.find(x => x.id === id);
   if(!r) return;
   if(st === "approved"){
@@ -178,19 +195,19 @@ function setStatus(id, st){
   } else {
     r.status = st;
   }
-  saveReqs(reqs);
+  await saveReqs(reqs);
   render();
 }
-function delReq(id){
-  const reqs = getReqs().filter(x => x.id !== id);
-  saveReqs(reqs);
+async function delReq(id){
+  const reqs = (await getReqs()).filter(x => x.id !== id);
+  await saveReqs(reqs);
   selectedId = reqs[0] ? reqs[0].id : null;
   render();
 }
 
-function render(){
+async function render(){
   const q = (document.getElementById("candSearch").value || "").toLowerCase();
-  const all = getReqs();
+  const all = (await getReqs());
   const list = all.filter(r => !q || r.name.toLowerCase().includes(q) || (C_MAP[r.country]||r.country).toLowerCase().includes(q));
   if(!selectedId && list.length) selectedId = list[0].id;
   document.getElementById("candList").innerHTML = list.length ? list.map(r => {
