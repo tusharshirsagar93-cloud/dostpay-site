@@ -1,470 +1,1217 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ArthaPay — Cross-Border INR ⇄ RUB Transfers for Students & Workers</title>
-<link rel="icon" type="image/webp" href="logo.webp">
-<style>
-  :root {
-    --bg:#f8fafc; --surface:#ffffff; --surface2:#f1f5f9; --ink:#0f172a;
-    --muted:#64748b; --border:#e2e8f0; --royal:#1d4ed8; --navy:#0b1f44;
-    --green:#059669; --green-bg:#ecfdf5; --shadow:0 12px 34px rgba(15,23,42,.08);
-  }
-  body.dark {
-    --bg:#091124; --surface:#111c38; --surface2:#17254a; --ink:#f1f5f9;
-    --muted:#94a3b8; --border:#233563; --shadow:0 14px 38px rgba(0,0,0,.45);
-  }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; transition:background .2s,color .2s; }
-  .topbar { background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:40; }
-  .topbar-in { max-width:1120px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
-  .brand { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:900; color:var(--ink); text-decoration:none; }
-  .nav { display:flex; gap:18px; flex-wrap:wrap; margin-left:auto; margin-right:22px; }
-  .nav a { color:var(--muted); text-decoration:none; font-size:14px; font-weight:600; }
-  .nav a:hover, .nav a.active { color:var(--royal); }
-  .hdr-actions { display:flex; gap:8px; align-items:center; }
-  .btn-ghost { background:var(--surface2); color:var(--ink); border:1px solid var(--border); padding:8px 13px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; }
-  .btn-royal { background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; border:none; padding:9px 16px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; box-shadow:0 4px 14px rgba(29,78,216,.28); }
-  .wrap { max-width:1120px; margin:0 auto; padding:28px 16px 64px; }
-  .hero { display:grid; grid-template-columns:1.1fr 0.95fr; gap:32px; align-items:center; margin-bottom:44px; }
-  @media (max-width:860px) { .hero { grid-template-columns:1fr; } }
-  .pill { display:inline-flex; align-items:center; gap:7px; background:rgba(37,99,235,.12); color:var(--royal); padding:6px 13px; border-radius:999px; font-size:12px; font-weight:800; margin-bottom:14px; }
-  .hero h1 { font-size:clamp(28px,4vw,40px); line-height:1.15; font-weight:900; margin-bottom:14px; }
-  .hero h1 span { color:var(--royal); }
-  .hero p { font-size:15px; color:var(--muted); margin-bottom:22px; max-width:520px; }
-  .hero-btns { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
-  .trust-row { display:flex; gap:10px; flex-wrap:wrap; }
-  .trust-badge { display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:999px; font-size:13px; font-weight:800; background:rgba(5,150,105,.12); color:var(--green); border:1px solid rgba(5,150,105,.32); box-shadow:0 2px 8px rgba(5,150,105,.10); }
-  .calc-card { background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:22px; box-shadow:var(--shadow); }
-  .calc-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
-  .live-tag { background:var(--green-bg); color:var(--green); font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; }
-  .amt-box { background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; }
-  .amt-box label { display:block; font-size:11px; color:var(--muted); font-weight:700; }
-  .amt-box input { border:none; background:transparent; color:var(--ink); font-size:21px; font-weight:900; width:100%; min-width:110px; outline:none; }
-  .cur-pill { background:var(--surface); border:1px solid var(--border); padding:7px 11px; border-radius:10px; font-weight:800; font-size:13px; white-space:nowrap; }
-  .fee-rows { padding:10px 4px; font-size:13px; color:var(--muted); border-bottom:1px dashed var(--border); margin-bottom:12px; }
-  .fee-row { display:flex; justify-content:space-between; margin-bottom:5px; }
-  .bank-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
-  @media (max-width:520px) { .bank-grid { grid-template-columns:1fr; } }
-  .bank-grid label { display:block; font-size:11px; color:var(--muted); font-weight:700; margin-bottom:4px; }
-  .bank-grid select { width:100%; padding:9px 10px; border-radius:10px; border:1px solid var(--border); background:var(--surface2); color:var(--ink); font-size:13px; font-weight:600; }
-  .sec-title { font-size:23px; font-weight:900; margin-bottom:16px; }
-  .feat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:40px; }
-  @media (max-width:860px) { .feat-grid { grid-template-columns:repeat(2,1fr); } }
-  @media (max-width:520px) { .feat-grid { grid-template-columns:1fr; } }
-  .feat { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:0 4px 14px rgba(15,23,42,.04); }
-  .feat-ic { font-size:24px; margin-bottom:10px; }
-  .feat h3 { font-size:15px; font-weight:800; margin-bottom:6px; }
-  .feat p { font-size:13px; color:var(--muted); }
-  .portal-box { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:22px; box-shadow:var(--shadow); }
-  .portal-grid { display:grid; grid-template-columns:1fr 1.2fr; gap:22px; margin-top:14px; }
-  @media (max-width:820px) { .portal-grid { grid-template-columns:1fr; } }
-  .virt-card { background:linear-gradient(135deg,#0b1f44 0%,#1d4ed8 100%); color:#fff; border-radius:18px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; min-height:190px; }
-  .tx-list { display:flex; flex-direction:column; gap:10px; }
-  .tx-item { background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:11px 14px; display:flex; justify-content:space-between; align-items:center; font-size:13px; gap:8px; }
-  .modal-bg { position:fixed; inset:0; background:rgba(15,23,42,.6); display:none; align-items:center; justify-content:center; padding:16px; z-index:70; }
-  .modal-bg.open { display:flex; }
-  .modal { background:var(--surface); color:var(--ink); border-radius:18px; max-width:440px; width:100%; padding:22px; border:1px solid var(--border); }
-  .fg { margin-bottom:11px; }
-  .fg label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px; }
-  .fg input, .fg select { width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface2); color:var(--ink); font-size:14px; }
-  .toast { position:fixed; bottom:20px; right:20px; background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; font-size:13px; font-weight:700; display:none; z-index:90; }
-</style>
-<style id="artha-vault-theme">
-  html, body { max-width:100%; overflow-x:hidden; }
-  :root {
-    --bg:#f2f4f8; --surface:#ffffff; --surface2:#e9edf5; --tile:#eef2f7;
-    --ink:#0f172a; --muted:#475569; --border:rgba(180,139,53,.28);
-    --royal:#b48b35; --navy:#0a0d12;
-  }
-  .topbar {
-    background:rgba(255,255,255,.92) !important; backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--border) !important; color:var(--ink) !important;
-  }
-  body.dark {
-    --bg:#0a0d12 !important; --surface:#121721 !important; --surface2:#181f2c !important;
-    --tile:#181f2c !important; --ink:#f1f5f9 !important; --muted:#9ca3af !important;
-    --border:rgba(212,175,55,.22) !important; --royal:#e6c465 !important;
-    --shadow:0 24px 55px rgba(0,0,0,.55) !important;
-    background-color:#0a0d12 !important;
-    background-image:radial-gradient(ellipse 80% 45% at 50% 0%,rgba(30,58,138,.22),rgba(212,175,55,.07) 45%,transparent 75%) !important;
-  }
-  body.dark .topbar {
-    background:rgba(10,13,18,.90) !important; backdrop-filter:blur(14px);
-    border-bottom:1px solid rgba(212,175,55,.28) !important; color:#f1f5f9 !important;
-  }
-  body.dark .topbar .brand, body.dark .topbar a, body.dark .topbar strong { color:#f1f5f9 !important; }
-  .topbar img[src*="logo.webp"] {
-    box-shadow:0 0 16px rgba(212,175,55,.26), 0 4px 12px rgba(0,0,0,.4) !important;
-    border:1px solid rgba(212,175,55,.38) !important;
-  }
-  .btn-royal, .btn-primary, button.btn {
-    background:linear-gradient(135deg,#e6c465 0%,#c89b3c 100%) !important;
-    color:#0a0d12 !important; font-weight:800 !important; border:none !important;
-    box-shadow:0 8px 24px rgba(200,155,60,.28) !important;
-  }
-  body.dark .card, body.dark .panel, body.dark .calc-card {
-    background:linear-gradient(180deg,rgba(18,23,33,.96),rgba(12,16,24,.99)) !important;
-    border:1px solid rgba(212,175,55,.22) !important;
-  }
-  body.dark .tab.active {
-    background:#181f2c !important; color:#e6c465 !important;
-    border:1px solid rgba(212,175,55,.32) !important;
-  }
-  #savingsStrip, body.dark .badge-green, body.dark .pill {
-    background:rgba(212,175,55,.12) !important; color:#ecc96d !important;
-    border:1px solid rgba(212,175,55,.32) !important;
-  }
-  #savingsStrip {
-    margin:10px 0 12px; padding:10px 12px; border-radius:11px; font-size:12px; font-weight:700;
-    display:flex; justify-content:space-between; align-items:center; gap:8px;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DostPay — Fast Russia ⇄ India Money Transfers</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --navy: #0b1633;
+      --navy2: #142654;
+      --ink: #0f172a;
+      --ink2: #475569;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #1d4ed8;
+      --brand-hover: #1e40af;
+      --brand-soft: #eff6ff;
+      --gold: #d4a017;
+      --gold-light: #f6d365;
+      --gold-soft: #fef9e7;
+      --emerald: #10b981;
+      --emerald-ink: #047857;
+      --emerald-soft: #ecfdf5;
+      --amber: #f59e0b;
+      --amber-ink: #b45309;
+      --amber-soft: #fffbeb;
+      --radius: 18px;
+      --shadow-sm: 0 2px 6px rgba(11, 22, 51, 0.06), 0 1px 2px rgba(11, 22, 51, 0.04);
+      --shadow-md: 0 20px 44px -14px rgba(11, 22, 51, 0.22);
+      --shadow-rich: 0 28px 60px -16px rgba(11, 22, 51, 0.38), 0 0 0 1px rgba(212, 160, 23, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.58;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    .num { font-variant-numeric: tabular-nums; }
+    .container { max-width: 1200px; width: 100%; margin: 0 auto; padding: 0 22px; }
+
+    /* Rich Frosted Header (Strictly Light Mode — No Night Vision Toggle) */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(11, 22, 51, 0.08);
+      box-shadow: 0 4px 18px -10px rgba(11, 22, 51, 0.12);
+    }
+    .nav-bar {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--navy);
+    }
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0b1633 0%, #1d4ed8 65%, #d4a017 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px -6px rgba(11, 22, 51, 0.45);
+      flex-shrink: 0;
+    }
+    .logo-name { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--navy); }
+    .logo-tag { font-size: 10px; font-weight: 700; color: #9a6e0a; letter-spacing: 0.09em; text-transform: uppercase; }
+
+    .nav-tabs { display: flex; align-items: center; gap: 6px; background: var(--bg); padding: 4px; border-radius: 12px; border: 1px solid var(--line); }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink2);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 15px;
+      border-radius: 9px;
+      transition: all 0.18s;
+    }
+    .nav-tab:hover { color: var(--navy); }
+    .nav-tab.active { background: var(--navy); color: #fff; box-shadow: 0 4px 10px -4px rgba(11, 22, 51, 0.45); }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .lang-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink2);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      transition: all 0.15s;
+    }
+    .lang-btn.active { background: var(--surface); color: var(--navy); box-shadow: var(--shadow-sm); }
+
+    /* Rich Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0f1f4b 0%, #1d4ed8 100%);
+      color: #fff;
+      box-shadow: 0 10px 22px -8px rgba(29, 78, 216, 0.55);
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #0b1633 0%, #1e40af 100%); transform: translateY(-1px); box-shadow: 0 14px 26px -8px rgba(11, 22, 51, 0.6); }
+    .btn-outline { background: var(--surface); color: var(--navy); border: 1.5px solid var(--line); }
+    .btn-outline:hover { border-color: var(--brand); color: var(--brand); }
+    .btn-emerald { background: var(--emerald-soft); color: var(--emerald-ink); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .btn-emerald:hover { background: var(--emerald); color: #fff; }
+    .btn-sm { min-height: 38px; padding: 8px 14px; font-size: 12.5px; border-radius: 10px; }
+
+    /* Rich Royal Navy Private-Banking Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 46px 0 54px;
+      background:
+        radial-gradient(680px 420px at 86% 12%, rgba(212, 160, 23, 0.18), transparent 60%),
+        radial-gradient(560px 380px at 8% 92%, rgba(16, 185, 129, 0.18), transparent 60%),
+        linear-gradient(135deg, #08122b 0%, #0f204d 52%, #173170 100%);
+      color: #ffffff;
+      border-bottom: 3px solid rgba(212, 160, 23, 0.45);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      gap: 36px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(212, 160, 23, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(246, 211, 101, 0.38);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 16px;
+    }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.22); display: inline-block; }
+    .hero h1 {
+      font-size: clamp(30px, 4.1vw, 46px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: #ffffff;
+      margin-bottom: 16px;
+    }
+    .hero h1 span {
+      background: linear-gradient(120deg, #f6d365 0%, #fde68a 48%, #6ee7b7 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub { font-size: 15.5px; color: #cbd5e1; max-width: 530px; margin-bottom: 24px; }
+
+    .corridor-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .corridor-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      backdrop-filter: blur(8px);
+      transition: all 0.18s;
+    }
+    .corridor-pill:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(246, 211, 101, 0.6); color: #fff; }
+    .corridor-pill.active {
+      background: linear-gradient(135deg, rgba(246, 211, 101, 0.22), rgba(212, 160, 23, 0.12));
+      border-color: #f6d365;
+      color: #fef3c7;
+      box-shadow: 0 8px 20px -10px rgba(246, 211, 101, 0.55);
+    }
+
+    .trust-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .trust-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 14px;
+      backdrop-filter: blur(8px);
+    }
+    .trust-val { font-size: 16px; font-weight: 800; color: #ffffff; }
+    .trust-card:nth-child(2) .trust-val { color: #6ee7b7 !important; }
+    .trust-card:nth-child(3) .trust-val { color: #fde68a; }
+    .trust-lbl { font-size: 11.5px; color: #cbd5e1; margin-top: 3px; }
+
+    /* Elevated Luxury Calculator Card */
+    .calc-card {
+      position: relative;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow-rich);
+      overflow: hidden;
+    }
+    .calc-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #d4a017 0%, #10b981 50%, #1d4ed8 100%);
+    }
+    .calc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .rate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--emerald-soft);
+      color: var(--emerald-ink);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+    .corridor-select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .corridor-select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12); }
+
+    .amt-box {
+      border: 1.5px solid var(--line);
+      border-radius: 15px;
+      padding: 13px 15px;
+      background: #fbfcff;
+      transition: all 0.16s;
+    }
+    .amt-box:focus-within { background: #fff; border-color: var(--brand); box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.1); }
+    .amt-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .amt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+    .amt-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy);
+      background: transparent;
+      min-width: 0;
+    }
+    .curr-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+
+    .swap-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: -12px 0;
+      position: relative;
+      z-index: 2;
+    }
+    .swap-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid #d4a017;
+      background: linear-gradient(135deg, #0b1633, #1d4ed8);
+      color: #fde68a;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px -6px rgba(11, 22, 51, 0.45);
+      transition: all 0.2s;
+    }
+    .swap-btn:hover { transform: rotate(180deg) scale(1.06); }
+
+    .fee-list {
+      margin: 14px 0;
+      padding: 13px 15px;
+      border-radius: 13px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .fee-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .fee-row span:first-child { color: var(--ink2); font-weight: 500; }
+    .fee-row b { color: var(--navy); }
+
+    .savings-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ecfdf5 0%, #fef9e7 100%);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--emerald-ink);
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 15px;
+    }
+
+    /* Main Sections */
+    main { flex: 1; padding: 40px 0 54px; }
+    .sec-head { margin-bottom: 22px; }
+    .sec-title { font-size: 24px; font-weight: 800; letter-spacing: -0.025em; color: var(--navy); }
+    .sec-sub { font-size: 14.5px; color: var(--ink2); margin-top: 4px; }
+
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .step-card {
+      background: var(--surface);
+      border: 1px solid rgba(11, 22, 51, 0.08);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .step-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .step-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0b1633, #1d4ed8);
+      color: #fde68a;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 14px -6px rgba(11, 22, 51, 0.45);
+    }
+    .step-card h3 { font-size: 16px; font-weight: 800; color: var(--navy); margin-bottom: 7px; }
+    .step-card p { font-size: 13.5px; color: var(--ink2); }
+
+    /* Tracker & KYC Cards */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid rgba(11, 22, 51, 0.09);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+    .order-item {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 18px;
+      background: #fbfcff;
+      margin-top: 14px;
+      transition: border-color 0.15s;
+    }
+    .order-item:hover { border-color: rgba(29, 78, 216, 0.35); }
+    .order-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+    .status-pending { background: var(--amber-soft); color: var(--amber-ink); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .status-done { background: var(--emerald-soft); color: var(--emerald-ink); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .status-match { background: var(--brand-soft); color: var(--brand); border: 1px solid rgba(29, 78, 216, 0.25); }
+
+    .progress-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .prog-step {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+    }
+    .prog-step.done { background: var(--emerald-soft); border-color: rgba(16, 185, 129, 0.4); color: var(--emerald-ink); font-weight: 800; }
+    .prog-step.curr { background: var(--navy); border-color: var(--navy); color: #fde68a; font-weight: 800; }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 16px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1); }
+
+    /* Rich Deep Navy Footer */
+    footer {
+      background: #0b1633;
+      border-top: 3px solid rgba(212, 160, 23, 0.4);
+      padding: 34px 0 26px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    footer .logo-name { color: #ffffff; }
+    .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 24px; }
+    .footer-h { font-size: 13px; font-weight: 800; color: #fde68a; margin-bottom: 10px; letter-spacing: 0.03em; text-transform: uppercase; }
+    .footer-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .footer-bottom {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    /* Modal & Toast */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(11, 22, 51, 0.62);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border-radius: 20px;
+      max-width: 460px;
+      width: 100%;
+      padding: 26px;
+      border: 1px solid rgba(212, 160, 23, 0.25);
+      box-shadow: 0 28px 60px rgba(11, 22, 51, 0.35);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 70;
+      background: var(--navy);
+      color: #fde68a;
+      border: 1px solid rgba(212, 160, 23, 0.4);
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      display: none;
+      max-width: 340px;
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+
+    .mobile-nav-strip { display: none; }
+    @media (max-width: 900px) {
+      .hero-grid, .steps-grid, .footer-grid { grid-template-columns: 1fr; }
+      .nav-tabs { display: none; }
+      .mobile-nav-strip { display: block; }
+      .progress-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .trust-row, .form-grid { grid-template-columns: 1fr; }
+      .amt-input { font-size: 23px; }
+    }
+  </style>
 </head>
 <body>
+  <header>
+    <div class="container nav-bar">
+      <a href="#top" class="logo" id="logoHomeBtn">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17L17 7M17 7H9M17 7V15"></path>
+            <path d="M17 17L7 7" opacity="0.45"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-name">DostPay</div>
+          <div class="logo-tag" id="logoTag">Russia ⇄ India Direct</div>
+        </div>
+      </a>
 
-<div class="topbar">
-  <div class="topbar-in">
-    <a href="#" class="brand"><img src="logo.webp" alt="ArthaPay" style="width:40px;height:40px;border-radius:11px;display:block;box-shadow:0 3px 10px rgba(29,78,216,.22);" /><span>ArthaPay</span></a>
-    <div class="nav">
-      <a href="#send" class="active">Send Money</a>
-      <a href="#features">Features</a>
-      <a href="#portal">Web Dashboard</a>
-      <a href="https://github.com/tusharshirsagar93-cloud/dostpay-flutter/releases/latest" target="_blank">Android App</a>
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button type="button" class="nav-tab active" data-view="send" id="tabSend">Send Money</button>
+        <button type="button" class="nav-tab" data-view="track" id="tabTrack">My Transfers</button>
+        <button type="button" class="nav-tab" data-view="kyc" id="tabKyc">KYC &amp; Limits</button>
+      </nav>
+
+      <div class="nav-right">
+        <div class="lang-group" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="hi">HI</button>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btnAuthNav">Sign In</button>
+      </div>
     </div>
-    <div class="hdr-actions">
-      <button class="btn-ghost" onclick="toggleTheme()" id="themeBtn">🌙</button>
-      <button class="btn-royal" id="loginBtn" onclick="location.href='/login'">Log In</button>
-      <button class="btn-ghost" id="logoutBtn" style="display:none;padding:8px 11px;font-size:12px;" onclick="doLogout()">Logout</button>
+  </header>
+
+  <div style="background:#fff;border-bottom:1px solid var(--line);padding:8px 0;" class="mobile-nav-strip">
+    <div class="container" style="display:flex;gap:6px;overflow-x:auto;">
+      <button type="button" class="btn btn-primary btn-sm mob-tab" data-view="send">💸 Send Money</button>
+      <button type="button" class="btn btn-outline btn-sm mob-tab" data-view="track">📦 My Transfers</button>
+      <button type="button" class="btn btn-outline btn-sm mob-tab" data-view="kyc">🛡️ KYC &amp; Limits</button>
+    </div>
+  </div>
+
+  <!-- VIEW 1: SEND MONEY -->
+  <div id="viewSend">
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="live-dot"></span>
+            <span id="heroEyebrow">Direct Local Channels • No MasterCard / Visa Needed</span>
           </div>
-  </div>
-</div>
+          <h1 id="heroTitle">Fast, trusted money transfers between <span>Russia &amp; India</span></h1>
+          <p class="hero-sub" id="heroSub">Built for Indian workers in Russia sending salary home (RUB → INR) and parents in India supporting students in Russia (INR → RUB) via local SBP &amp; UPI settlement.</p>
 
-<div class="wrap">
-  <div id="smsBanner" style="display:none;background:var(--green-bg);color:var(--green);border:1px solid #a7f3d0;padding:12px 16px;border-radius:12px;font-weight:800;font-size:13px;margin-bottom:16px;justify-content:space-between;align-items:center;"><span id="smsText"></span><button onclick="dismissSms()" style="border:none;background:transparent;color:var(--green);font-weight:900;cursor:pointer;font-size:15px;">✕</button></div>
-  <div class="hero" id="send">
-    <div>
-      <div class="pill">🇮🇳 India ⇄ 🇷🇺 Russia Cross-Border Super-App</div>
-      <h1>Fast, Transparent <span>INR ⇄ RUB</span> Transfers for Students & Workers.</h1>
-      <p>Send money between Indian banks/UPI (SBI, HDFC, ICICI) and Russian banks (Sberbank, Tinkoff, VTB, MIR) with transparent fees, Passport/Aadhaar KYC, and live Net Rubles preview.</p>
-      <div class="hero-btns">
-        <a class="btn-royal" style="padding:12px 22px;font-size:15px;" href="/login">Send Money Online →</a>
-        <a class="btn-ghost" style="padding:12px 18px;font-size:14px;" href="https://github.com/tusharshirsagar93-cloud/dostpay-flutter/releases/latest" target="_blank">📱 Download Android APK</a>
-      </div>
-      <div class="trust-row">
-        <span class="trust-badge">✓ Live INR ⇄ RUB Rate</span>
-        <span class="trust-badge">✓ Head-Only Card Privacy</span>
-        <span class="trust-badge">✓ Instant OTP & KYC</span>
-      </div>
-    </div>
+          <div class="corridor-pills">
+            <button type="button" class="corridor-pill active" id="pillRubInr">🇷🇺 Russia → 🇮🇳 India (Workers)</button>
+            <button type="button" class="corridor-pill" id="pillInrRub">🇮🇳 India → 🇷🇺 Russia (Students)</button>
+          </div>
 
-    <div class="calc-card">
-      <div class="calc-head">
-        <strong>Instant Transfer Calculator</strong>
-        <span class="live-tag" id="rateStatus">● Live Rate</span>
-      </div>
-      <div class="amt-box">
-        <div><label id="sendLbl">You Send (India)</label><input id="inAmt" type="number" value="10000" oninput="calc()" /></div>
-        <div class="cur-pill" id="fromCur">🇮🇳 INR</div>
-      </div>
-      <div style="text-align:center;margin:-4px 0 6px;">
-        <button class="btn-ghost" style="padding:4px 12px;font-size:12px;" onclick="swapDir()">⇅ Swap INR ⇄ RUB</button>
-      </div>
-      <div class="fee-rows">
-        <div class="fee-row"><span>Transfer Fee (1.5%)</span><b id="feeTxt">₹150</b></div>
-        <div class="fee-row"><span>Live Exchange Rate</span><b id="rateTxt">1 INR = 1.12 RUB</b></div>
-      </div>
-      <div class="amt-box" style="border-color:var(--royal);">
-        <div><label id="recvLbl">Net Rubles Received (After Fees)</label><input id="outAmt" readonly value="11,032.00" /></div>
-        <div class="cur-pill" id="toCur">🇷🇺 RUB</div>
-      </div>
-      <div class="bank-grid">
-        <div><label>India Bank / UPI</label><select id="inBankSel">
-          <option>UPI / GPay / PhonePe / Paytm</option>
-          <option>State Bank of India (SBI)</option>
-          <option>HDFC Bank</option>
-          <option>ICICI Bank</option>
-          <option>Axis Bank</option>
-          <option>Kotak Mahindra Bank</option>
-          <option>Bank of Baroda (BoB)</option>
-          <option>Punjab National Bank (PNB)</option>
-          <option>Canara Bank</option>
-          <option>Union Bank of India</option>
-          <option>IndusInd Bank</option>
-          <option>IDFC FIRST Bank</option>
-          <option>Yes Bank</option>
-          <option>Bank of India (BoI)</option>
-          <option>Indian Bank</option>
-          <option>Central Bank of India</option>
-          <option>Federal Bank</option>
-          <option>IDBI Bank</option>
-          <option>UCO Bank</option>
-          <option>Indian Overseas Bank (IOB)</option>
-          <option>Bandhan Bank</option>
-          <option>RBL Bank</option>
-          <option>AU Small Finance Bank</option>
-          <option>Airtel Payments Bank</option>
-          <option>India Post Payments Bank (IPPB)</option>
-          <option>Other Indian Bank (IFSC)</option>
-        </select></div>
-        <div><label>Russia Bank / Card</label><select id="ruBankSel">
-          <option>Sberbank (MIR)</option>
-          <option>T-Bank (Tinkoff)</option>
-          <option>VTB Bank</option>
-          <option>Alfa-Bank</option>
-          <option>Gazprombank</option>
-          <option>Raiffeisenbank</option>
-          <option>Sovcombank (Halva)</option>
-          <option>Ozon Bank</option>
-          <option>YooMoney / MIR</option>
-          <option>Other Russian Bank (SBP / Card)</option>
-        </select></div>
-      </div>
-      <button class="btn-royal" style="width:100%;padding:12px;font-size:15px;" onclick="handleTransfer()">Continue Transfer →</button>
-    </div>
-  </div>
-
-  <h2 class="sec-title" id="features">Built for Indians in Russia & Families Back Home</h2>
-  <div class="feat-grid">
-    <div class="feat"><div class="feat-ic">🏦</div><h3>India & Russia Banks</h3><p>Direct routing between UPI, SBI, HDFC, ICICI and Sberbank, Tinkoff, VTB & MIR cards.</p></div>
-    <div class="feat"><div class="feat-ic">🪪</div><h3>Passport & Aadhaar KYC</h3><p>Fast 2-minute digital KYC verification with persistent login & OTP protection.</p></div>
-    <div class="feat"><div class="feat-ic">💳</div><h3>Head-Only Card Privacy</h3><p>Virtual MIR & INR wallet cards with 1-tap number masking for safe public use.</p></div>
-    <div class="feat"><div class="feat-ic">🧮</div><h3>Net Amount Transparency</h3><p>Always see exact Net Rubles / INR after fees before you confirm any transfer.</p></div>
-  </div>
-
-  <div class="portal-box" id="portal">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <div>
-        <h2 id="dashTitle" style="font-size:20px;font-weight:900;">Desktop Web Dashboard</h2>
-        <p style="font-size:13px;color:var(--muted);">Synced with your ArthaPay Android App — manage wallets, cards, KYC & transfers from any browser.</p>
-      </div>
-      <span class="live-tag" id="kycBadge">⏳ KYC Pending</span>
-    </div>
-    <div class="portal-grid">
-      <div class="virt-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;"><img src="logo.webp" alt="DP" style="width:24px;height:24px;border-radius:7px;display:block;" /> ArthaPay Virtual MIR</span>
-          <button onclick="toggleCard()" style="background:rgba(255,255,255,.2);color:#fff;border:none;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;" id="maskBtn">👁 Show Card</button>
+          <div class="trust-row">
+            <div class="trust-card">
+              <div class="trust-val num" id="heroEtaCard">15–30 min</div>
+              <div class="trust-lbl" id="trust1">Average local settlement</div>
+            </div>
+            <div class="trust-card">
+              <div class="trust-val num" id="heroFeeCard">0.8% flat</div>
+              <div class="trust-lbl" id="trust2">Transparent transfer fee</div>
+            </div>
+            <div class="trust-card">
+              <div class="trust-val">SBP ⇄ UPI</div>
+              <div class="trust-lbl" id="trust3">Direct bank-to-bank rails</div>
+            </div>
+          </div>
         </div>
-        <div style="font-size:20px;font-weight:800;letter-spacing:2px;margin:14px 0 4px;" id="cardNum">2200 •••• •••• 4892</div>
-        <div id="cardHolder" style="font-size:12px;color:#bfdbfe;font-weight:700;margin-bottom:10px;">ARTHAPAY MEMBER</div>
-        <div style="display:flex;justify-content:space-between;font-size:13px;">
-          <span>Balance: <b>₽48,500.00</b></span>
-          <span>INR Wallet: <b>₹24,200</b></span>
+
+        <div class="calc-card">
+          <div class="calc-top">
+            <span style="font-size:13px;font-weight:800;color:var(--navy);" id="calcHeading">Live Transfer Calculator</span>
+            <span class="rate-pill num" id="ratePill">1 RUB = 0.925 INR</span>
+          </div>
+
+          <select id="corridorSelect" class="corridor-select" aria-label="Select transfer corridor">
+            <option value="RUB_INR">🇷🇺 Russia (RUB) → 🇮🇳 India (INR) — Workers &amp; Family</option>
+            <option value="INR_RUB">🇮🇳 India (INR) → 🇷🇺 Russia (RUB) — Students &amp; Living</option>
+          </select>
+
+          <div class="amt-box">
+            <div class="amt-label" id="lblYouSend">You Send</div>
+            <div class="amt-row">
+              <input type="number" id="sendAmt" class="amt-input num" value="50000" min="100" step="100" aria-label="Amount you send" />
+              <span class="curr-badge" id="sendCurrBadge">🇷🇺 RUB</span>
+            </div>
+          </div>
+
+          <div class="swap-row">
+            <button type="button" id="btnSwap" class="swap-btn" title="Swap direction" aria-label="Swap transfer direction">⇅</button>
+          </div>
+
+          <div class="amt-box">
+            <div class="amt-label" id="lblTheyGet">Recipient Gets (Exact)</div>
+            <div class="amt-row">
+              <input type="number" id="outAmt" class="amt-input num" value="45880" min="100" step="100" aria-label="Amount recipient receives" />
+              <span class="curr-badge" id="outCurrBadge">🇮🇳 INR</span>
+            </div>
+          </div>
+
+          <div class="fee-list">
+            <div class="fee-row">
+              <span id="lblFee">DostPay fee (0.8%)</span>
+              <b class="num" id="feeVal">400 ₽</b>
+            </div>
+            <div class="fee-row">
+              <span id="lblMethod">Payout rail</span>
+              <b id="methodVal">UPI / IMPS Instant (India)</b>
+            </div>
+            <div class="fee-row">
+              <span id="lblEta">Estimated arrival</span>
+              <b style="color:var(--emerald-ink);" id="etaVal">15–30 minutes</b>
+            </div>
+          </div>
+
+          <div class="savings-strip" id="savingsStrip">
+            <span>✓ You save ₹1,698 vs traditional agents</span>
+            <span class="num">0% hidden markup</span>
+          </div>
+
+          <button type="button" class="btn btn-primary" style="width:100%;" id="btnStartTransfer">Continue to Transfer →</button>
         </div>
       </div>
-      <div class="tx-list">
-        <div class="tx-item"><div><b>Sberbank Transfer (Moscow)</b><div style="font-size:11px;color:var(--muted);">From SBI UPI · Today</div></div><div style="font-weight:800;color:var(--green);">+ ₽11,032</div></div>
-        <div class="tx-item"><div><b>University Hostel Fee</b><div style="font-size:11px;color:var(--muted);">MIR Virtual Card · Yesterday</div></div><div style="font-weight:800;">- ₽6,500</div></div>
-        <div class="tx-item"><div><b>Passport & Aadhaar KYC</b><div style="font-size:11px;color:var(--muted);">2-Min Verification</div></div><a class="btn-ghost" style="padding:5px 10px;font-size:12px;" href="/login">Verify Now</a></div>
+    </section>
+
+    <main>
+      <div class="container">
+        <div class="sec-head">
+          <h2 class="sec-title" id="howTitle">How DostPay Two-Way Settlement Works</h2>
+          <p class="sec-sub" id="howSub">Local transfers on both sides — fast, transparent, and trackable at every step.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>Lock Your Live Rate</h3>
+            <p>Choose Russia → India or India → Russia, enter the exact amount, and see the final payout upfront with zero hidden charges.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>Pay via Local Bank / UPI / SBP</h3>
+            <p>Transfer locally in rubles (SBP / T-Bank / Sber) or rupees (UPI / IMPS) to our verified settlement account—no international cards needed.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>Instant Local Payout</h3>
+            <p>Once confirmed, DostPay matches and settles the transfer directly into the recipient's bank or UPI account in 15–30 minutes.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- VIEW 2: MY TRANSFERS -->
+  <main id="viewTrack" class="hidden">
+    <div class="container">
+      <div class="panel-card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <h2 class="sec-title" id="trackTitle">My Transfers &amp; Live Tracker</h2>
+            <p class="sec-sub" id="trackSub">Real-time status synced live with our settlement desk.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnNewFromTrack">+ New Transfer</button>
+        </div>
+        <div id="ordersList" style="margin-top:14px;"></div>
       </div>
     </div>
+  </main>
+
+  <!-- VIEW 3: KYC & LIMITS -->
+  <main id="viewKyc" class="hidden">
+    <div class="container">
+      <div class="panel-card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h2 class="sec-title" id="kycTitle">KYC Verification &amp; Transfer Limits</h2>
+            <p class="sec-sub" id="kycSub">Fast one-time verification keeps transfers compliant and unlocks higher monthly limits.</p>
+          </div>
+          <span class="status-badge status-pending" id="kycStatusBadge">Tier 1 Basic (Sign in to check status)</span>
+        </div>
+
+        <form id="kycForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="kycName">Full Legal Name (Passport / Aadhaar)</label>
+              <input type="text" id="kycName" required placeholder="e.g. Rahul Sharma" />
+            </div>
+            <div class="field">
+              <label for="kycRole">Account Type</label>
+              <select id="kycRole">
+                <option value="Indian Worker in Russia">Indian Worker in Russia (RUB → INR)</option>
+                <option value="Parent / Family in India">Parent / Family in India (INR → RUB)</option>
+                <option value="Indian Student in Russia">Indian Student in Russia</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="kycDoc">Document Type</label>
+              <select id="kycDoc">
+                <option value="Passport">Passport (International)</option>
+                <option value="Aadhaar / PAN">Aadhaar / PAN Card (India)</option>
+                <option value="Russian Visa / Work Permit">Russian Visa / Work Permit</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="kycNum">Document Number</label>
+              <input type="text" id="kycNum" required placeholder="e.g. Z1234567" />
+            </div>
+          </div>
+          <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary" id="btnSubmitKyc">Submit KYC for Tier 2 (500,000 ₽ / ₹5,00,000)</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="logo-name" style="margin-bottom:6px;">DostPay</div>
+          <p>Dedicated Russia ⇄ India cross-border remittance platform for workers and students using verified local settlement channels.</p>
+        </div>
+        <div>
+          <div class="footer-h">Support &amp; Hours</div>
+          <ul class="footer-list">
+            <li>Telegram: @DostPaySupport</li>
+            <li>Email: support@dostpay.in</li>
+            <li>Mon–Sun: 09:00–22:00 MSK (11:30–00:30 IST)</li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-h">Security &amp; Compliance</div>
+          <ul class="footer-list">
+            <li>Mandatory KYC for all users</li>
+            <li>Transparent flat fee, zero hidden spreads</li>
+            <li>Workers &amp; Students corridors only</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 DostPay. All rights reserved.</span>
+        <span>Secured by Firebase • Direct Local Settlement</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div class="modal-bg" id="authModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:18px;font-weight:800;color:var(--navy);" id="authModalTitle">Sign In to DostPay</h3>
+        <button type="button" id="btnCloseAuth" style="border:none;background:transparent;font-size:20px;color:var(--muted);">✕</button>
+      </div>
+      <form id="authForm">
+        <div class="field" style="margin-bottom:12px;">
+          <label for="authEmail">Email Address</label>
+          <input type="email" id="authEmail" required placeholder="you@example.com" />
+        </div>
+        <div class="field" style="margin-bottom:16px;">
+          <label for="authPass">Password (min 6 chars)</label>
+          <input type="password" id="authPass" required minlength="6" placeholder="••••••••" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;" id="btnAuthSubmit">Sign In</button>
+          <button type="button" class="btn btn-outline" id="btnToggleAuthMode">Create Account</button>
+        </div>
+      </form>
+    </div>
   </div>
-</div>
 
-<div class="toast" id="toast"></div>
+  <!-- Transfer Modal -->
+  <div class="modal-bg" id="transferModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:18px;font-weight:800;color:var(--navy);">Confirm Transfer Order</h3>
+        <button type="button" id="btnCloseModal" style="border:none;background:transparent;font-size:20px;color:var(--muted);">✕</button>
+      </div>
+      <div id="modalSummary" style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:14px;display:flex;flex-direction:column;gap:5px;"></div>
+      <div id="settleBox" style="background:var(--gold-soft);border:1px solid rgba(212,160,23,.4);border-radius:11px;padding:10px 12px;font-size:12px;color:var(--navy);margin-bottom:14px;"></div>
+      <form id="transferForm">
+        <div class="field" style="margin-bottom:12px;">
+          <label for="recName">Recipient Full Name</label>
+          <input type="text" id="recName" required placeholder="e.g. Priya Verma" />
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="recAccount">Recipient UPI ID / Bank Account (or Russian SBP Phone)</label>
+          <input type="text" id="recAccount" required placeholder="e.g. priya@okicici or +7 999 123-45-67" />
+        </div>
+        <div class="field" style="margin-bottom:16px;">
+          <label for="recPurpose">Transfer Purpose</label>
+          <select id="recPurpose">
+            <option value="Family Support">Family Support (Salary Remittance)</option>
+            <option value="Student Living & Tuition">Student Living &amp; Tuition</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;" id="btnConfirmTransfer">Create Live Transfer Order →</button>
+      </form>
+    </div>
+  </div>
 
-<script>
-let dir = "INR_RUB", cardHidden = true, inrToRub = 1.12;
+  <div class="toast" id="toast"></div>
 
-const COUNTRY_CFG = {
-  IN: {
-    name: "India", cur: "INR", sym: "₹", flag: "🇮🇳", defRate: 1.12,
-    banks: ["UPI (GPay / PhonePe / Paytm / BHIM)", "PayPal India", "State Bank of India (SBI)", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Bank of Baroda (BoB)", "Punjab National Bank (PNB)", "Canara Bank", "Union Bank of India", "IndusInd Bank", "IDFC FIRST Bank", "Yes Bank", "Bank of India (BoI)", "Indian Bank", "Federal Bank", "IDBI Bank", "India Post Payments Bank (IPPB)"]
-  },
-  PK: {
-    name: "Pakistan", cur: "PKR", sym: "Rs ", flag: "🇵🇰", defRate: 0.34,
-    banks: ["JazzCash", "Easypaisa", "SadaPay", "NayaPay", "Raast Instant", "PayPal / Payoneer", "HBL (Habib Bank)", "Meezan Bank", "UBL", "MCB Bank", "Allied Bank (ABL)", "Bank Alfalah"]
-  },
-  NP: {
-    name: "Nepal", cur: "NPR", sym: "रू ", flag: "🇳🇵", defRate: 0.72,
-    banks: ["eSewa", "Khalti", "IME Pay", "ConnectIPS", "Fonepay QR", "PayPal / Wise", "NIC Asia Bank", "Nabil Bank", "Global IME Bank", "Himalayan Bank", "Prabhu Bank", "Rastriya Banijya Bank"]
-  },
-  BD: {
-    name: "Bangladesh", cur: "BDT", sym: "৳", flag: "🇧🇩", defRate: 0.81,
-    banks: ["bKash", "Nagad", "Rocket (DBBL)", "Upay", "Payoneer / PayPal", "Dutch-Bangla Bank (DBBL)", "Sonali Bank", "BRAC Bank", "Islami Bank Bangladesh", "City Bank", "Eastern Bank (EBL)"]
-  },
-  LK: {
-    name: "Sri Lanka", cur: "LKR", sym: "Rs ", flag: "🇱🇰", defRate: 0.32,
-    banks: ["FriMi", "eZ Cash", "Genie", "LankaQR", "PayPal / Payoneer", "Commercial Bank of Ceylon", "Bank of Ceylon (BOC)", "Sampath Bank", "Hatton National Bank (HNB)", "People's Bank"]
-  },
-  OTHER: {
-    name: "Global", cur: "USD", sym: "$", flag: "🌍", defRate: 92.0,
-    banks: ["PayPal", "Wise", "SWIFT Bank Transfer", "Visa / Mastercard"]
-  }
-};
-let activeCountry = "IN";
-let rubRates = { INR: 0.89, PKR: 2.94, NPR: 1.39, BDT: 1.23, LKR: 3.12, USD: 0.0108 };
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-function applyCountryBanks(cCode){
-  activeCountry = COUNTRY_CFG[cCode] ? cCode : "IN";
-  const cfg = COUNTRY_CFG[activeCountry];
-  const sel = document.getElementById("inBankSel");
-  if(sel){
-    sel.previousElementSibling.textContent = cfg.name + " Bank / Payment App";
-    sel.innerHTML = cfg.banks.map(b => `<option>${b}</option>`).join("");
-  }
-  const r = rubRates[cfg.cur] ? (1 / rubRates[cfg.cur]) : cfg.defRate;
-  inrToRub = r;
-  if(dir === "INR_RUB"){
-    document.getElementById("sendLbl").textContent = `You Send (${cfg.name})`;
-    document.getElementById("fromCur").textContent = `${cfg.flag} ${cfg.cur}`;
-  } else {
-    document.getElementById("recvLbl").textContent = `Net ${cfg.cur} Received (After Fees)`;
-    document.getElementById("toCur").textContent = `${cfg.flag} ${cfg.cur}`;
-  }
-  calc();
-}
-function dismissSms(){
-  document.getElementById("smsBanner").style.display = "none";
-  try{ localStorage.removeItem("dp_sms_notice"); }catch(_){}
-}
-function handleTransfer(){
-  let u = null; try{ u = JSON.parse(localStorage.getItem("dp_user_v1")||"null"); }catch(_){}
-  if(!u || !u.name) { location.href = "/login"; return; }
-  toast("Transfer initiated for " + u.name + "!");
-}
-
-
-
-function resetLoginForm(){
-  ["loginName","otpUser","loginEmail","otpCode"].forEach(id => { const el=document.getElementById(id); if(el) el.value=""; });
-}
-function applyUserSession(){
-  let u = null;
-  try{ u = JSON.parse(localStorage.getItem("dp_user_v1") || "null"); }catch(_){}
-  const lb = document.getElementById("loginBtn");
-  const lo = document.getElementById("logoutBtn");
-  const dt = document.getElementById("dashTitle");
-  const ch = document.getElementById("cardHolder");
-  if(u && u.name){
-    const first = u.name.trim().split(/\s+/)[0];
-    if(lb){ lb.textContent = "👋 Welcome, " + first; lb.style.background = "var(--green-bg)"; lb.style.color = "var(--green)"; lb.style.borderColor = "rgba(5,150,105,.35)"; }
-    if(lo) lo.style.display = "inline-block";
-    if(dt) dt.textContent = "Welcome, " + u.name + " — Web Dashboard";
-    if(ch) ch.textContent = u.name.toUpperCase();
-    if(u.country) applyCountryBanks(u.country);
-  } else {
-    if(lb){ lb.textContent = "Log In"; lb.style.background = ""; lb.style.color = ""; lb.style.borderColor = ""; }
-    if(lo) lo.style.display = "none";
-    if(dt) dt.textContent = "Desktop Web Dashboard";
-    if(ch) ch.textContent = "ARTHAPAY MEMBER";
-  }
-}
-function doLogin(){
-  const name = (document.getElementById("loginName").value || "").trim();
-  const phone = (document.getElementById("otpUser").value || "").trim();
-  const email = (document.getElementById("loginEmail").value || "").trim();
-  const otp = (document.getElementById("otpCode").value || "").trim();
-  if(!name) return toast("Please enter your Full Name");
-  if(!phone && !email) return toast("Enter Phone or Email");
-  if(otp.length < 4) return toast("Enter OTP (e.g. 123456)");
-  try{ localStorage.setItem("dp_user_v1", JSON.stringify({ name, phone, email })); }catch(_){}
-  applyUserSession();
-  closeModal("loginModal");
-  toast("Welcome, " + name + "!");
-}
-function doLogout(){
-  try{ localStorage.removeItem("dp_user_v1"); }catch(_){}
-  resetLoginForm();
-  applyUserSession();
-  toast("Logged out — enter details to sign in");
-}
-
-function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.style.display="block"; setTimeout(()=>t.style.display="none",2300); }
-function openModal(id){ document.getElementById(id).classList.add("open"); }
-function closeModal(id){ document.getElementById(id).classList.remove("open"); }
-function toggleTheme(){
-  document.body.classList.toggle("dark");
-  const d = document.body.classList.contains("dark");
-  document.getElementById("themeBtn").textContent = d ? "☀️" : "🌙";
-  try{ localStorage.setItem("dp_theme_v3", d ? "dark" : "light"); }catch(_){}
-}
-function swapDir(){
-  const cfg = COUNTRY_CFG[activeCountry] || COUNTRY_CFG.IN;
-  dir = dir === "INR_RUB" ? "RUB_INR" : "INR_RUB";
-  document.getElementById("sendLbl").textContent = dir === "INR_RUB" ? `You Send (${cfg.name})` : "You Send (Russia)";
-  document.getElementById("recvLbl").textContent = dir === "INR_RUB" ? "Net Rubles Received (After Fees)" : `Net ${cfg.cur} Received (After Fees)`;
-  document.getElementById("fromCur").textContent = dir === "INR_RUB" ? `${cfg.flag} ${cfg.cur}` : "🇷🇺 RUB";
-  document.getElementById("toCur").textContent = dir === "INR_RUB" ? "🇷🇺 RUB" : `${cfg.flag} ${cfg.cur}`;
-  calc();
-}
-function calc(){
-  const cfg = COUNTRY_CFG[activeCountry] || COUNTRY_CFG.IN;
-  const v = Number(document.getElementById("inAmt").value) || 0;
-  const fee = v * 0.015;
-  const net = Math.max(0, v - fee);
-  const rate = dir === "INR_RUB" ? inrToRub : (1 / inrToRub);
-  const sym = dir === "INR_RUB" ? cfg.sym : "₽";
-  document.getElementById("feeTxt").textContent = sym + fee.toFixed(0);
-  document.getElementById("rateTxt").textContent = dir === "INR_RUB" ? `1 ${cfg.cur} = ${inrToRub.toFixed(3)} RUB` : `1 RUB = ${(1/inrToRub).toFixed(3)} ${cfg.cur}`;
-  document.getElementById("outAmt").value = (net * rate).toLocaleString(undefined, {minimumFractionDigits:2,maximumFractionDigits:2});
-}
-function toggleCard(){
-  cardHidden = !cardHidden;
-  document.getElementById("cardNum").textContent = cardHidden ? "2200 •••• •••• 4892" : "2200 7014 8832 4892";
-  document.getElementById("maskBtn").textContent = cardHidden ? "👁 Show Card" : "🙈 Hide Card";
-}
-function submitKyc(){
-  if(!document.getElementById("kycDoc").value.trim()) return toast("Enter document number");
-  localStorage.setItem("dp_kyc", "verified");
-  document.getElementById("kycBadge").textContent = "✓ KYC Verified";
-  closeModal("kycModal");
-  toast("KYC Verified!");
-}
-(async function(){
-  try{
-    if(localStorage.getItem("dp_theme_v3") !== "light") toggleTheme();
-    if(localStorage.getItem("dp_kyc") === "verified") document.getElementById("kycBadge").textContent = "✓ KYC Verified";
-  }catch(_){}
-  try{
-    const sms = localStorage.getItem("dp_sms_notice");
-    if(sms){ document.getElementById("smsText").textContent = sms; document.getElementById("smsBanner").style.display = "flex"; }
-  }catch(_){}
-    async function refreshLiveRates(){
-    try{
-      const r = await fetch("https://open.er-api.com/v6/latest/RUB?t=" + Date.now(), {cache:"no-store"});
-      const d = await r.json();
-      if(d && d.rates){
-        Object.assign(rubRates, d.rates);
-        applyCountryBanks(activeCountry);
-        const tm = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"});
-        const rs = document.getElementById("rateStatus");
-        if(rs) rs.textContent = "● Live • " + tm;
-      }
-    }catch(_){}
-  }
-  await refreshLiveRates();
-  setInterval(refreshLiveRates, 60000);
-  if(typeof calc === "function"){
-    const _baseCalc = calc;
-    window.calc = function(){
-      _baseCalc();
-      try{
-        const outEl = document.getElementById("outAmt");
-        if(!outEl) return;
-        const net = parseFloat(String(outEl.textContent||"0").replace(/[^0-9.]/g,"")) || 0;
-        const extra = Math.round(net * 0.06);
-        const sym = (typeof dir !== "undefined" && dir === "INR_RUB") ? "₽" : ((COUNTRY_CFG[activeCountry]||{}).sym || "₹");
-        let st = document.getElementById("savingsStrip");
-        if(!st){
-          st = document.createElement("div");
-          st.id = "savingsStrip";
-          const card = outEl.closest(".card") || outEl.parentElement.parentElement;
-          const btn = card && card.querySelector("button, a.btn-royal, a.btn");
-          if(btn && btn.parentElement) btn.parentElement.insertBefore(st, btn);
-        }
-        if(st && extra > 0){
-          st.innerHTML = `<span>⚡ ArthaPay Savings vs Banks (~7.5%)</span><span>+${sym}${extra.toLocaleString()} extra</span>`;
-        }
-      }catch(_){}
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDDy_MrCLzwr2k9XCEP75Ja9SLAxEW_4Gk",
+      authDomain: "primal-future-wf900.firebaseapp.com",
+      projectId: "primal-future-wf900",
+      storageBucket: "primal-future-wf900.firebasestorage.app",
+      messagingSenderId: "261659639080",
+      appId: "1:261659639080:web:c2a7b633d10578f769e41d"
     };
-    window.calc();
-  }
-  applyUserSession();
-  calc();
-})();
-</script>
+    const FIRESTORE_DB_ID = "ai-studio-2f4979af-3a7e-4055-b7fd-1742b177dd78";
+    const ADMIN_EMAILS = ["rajgaikwad9891@gmail.com", "tushar.shirsagar93@gmail.com"];
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app, FIRESTORE_DB_ID);
+
+    const cfg = {
+      RUB_INR: 0.925,
+      INR_RUB: 1.081,
+      feePct: 0.8,
+      eta: "15–30 minutes",
+      ruBank: "SBP +7 999 000-00-00 (DostPay Desk Moscow)",
+      inBank: "dostpay.settle@icici (Verified India Desk)"
+    };
+
+    const I18N = {
+      en: {
+        logoTag: "Russia ⇄ India Direct", tabSend: "Send Money", tabTrack: "My Transfers", tabKyc: "KYC & Limits",
+        heroEyebrow: "Direct Local Channels • No MasterCard / Visa Needed",
+        heroTitle: 'Fast, trusted money transfers between <span>Russia &amp; India</span>',
+        heroSub: "Built for Indian workers in Russia sending salary home (RUB → INR) and parents in India supporting students in Russia (INR → RUB) via local SBP & UPI settlement.",
+        pillRubInr: "🇷🇺 Russia → 🇮🇳 India (Workers)", pillInrRub: "🇮🇳 India → 🇷🇺 Russia (Students)",
+        calcHeading: "Live Transfer Calculator", lblYouSend: "You Send", lblTheyGet: "Recipient Gets (Exact)",
+        btnStart: "Continue to Transfer →", steps: ["1. Created", "2. Local Paid", "3. Matched", "4. Delivered"]
+      },
+      ru: {
+        logoTag: "Россия ⇄ Индия Напрямую", tabSend: "Отправить", tabTrack: "Мои переводы", tabKyc: "KYC и лимиты",
+        heroEyebrow: "Прямые локальные каналы • Без MasterCard и Visa",
+        heroTitle: 'Быстрые и надёжные переводы между <span>Россией и Индией</span>',
+        heroSub: "Для индийских работников в России (RUB → INR) и родителей в Индии, помогающих студентам в России (INR → RUB) через СБП и UPI.",
+        pillRubInr: "🇷🇺 Россия → 🇮🇳 Индия (Работники)", pillInrRub: "🇮🇳 Индия → 🇷🇺 Россия (Студенты)",
+        calcHeading: "Калькулятор перевода", lblYouSend: "Вы отправляете", lblTheyGet: "Получатель получит (точно)",
+        btnStart: "Перейти к переводу →", steps: ["1. Создан", "2. Оплачен", "3. Сматчен", "4. Доставлен"]
+      },
+      hi: {
+        logoTag: "रूस ⇄ भारत डायरेक्ट", tabSend: "पैसे भेजें", tabTrack: "मेरे ट्रांसफर", tabKyc: "KYC और लिमिट",
+        heroEyebrow: "डायरेक्ट लोकल चैनल • MasterCard / Visa की ज़रूरत नहीं",
+        heroTitle: '<span>रूस और भारत</span> के बीच तेज़ और सुरक्षित मनी ट्रांसफर',
+        heroSub: "रूस में काम करने वाले भारतीय वर्कर्स (RUB → INR) और रूस में पढ़ने वाले छात्रों के परिवारों (INR → RUB) के लिए सीधा SBP और UPI ट्रांसफर।",
+        pillRubInr: "🇷🇺 रूस → 🇮🇳 भारत (वर्कर्स)", pillInrRub: "🇮🇳 भारत → 🇷🇺 रूस (स्टूडेंट्स)",
+        calcHeading: "लाइव ट्रांसफर कैलकुलेटर", lblYouSend: "आप भेजते हैं", lblTheyGet: "रिसीवर को मिलेगा (सटीक)",
+        btnStart: "ट्रांसफर शुरू करें →", steps: ["1. ऑर्डर बना", "2. लोकल पेड", "3. मैच हुआ", "4. डिलीवर"]
+      }
+    };
+
+    const state = { lang: "en", view: "send", corridor: "RUB_INR", sendAmount: 50000, user: null, authMode: "signin", orders: [], unsubOrders: null, unsubKyc: null };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
+    }
+    function fmtNum(n) { return Math.round(n).toLocaleString("en-US"); }
+
+    // Live FX & settlement settings from Firestore
+    onSnapshot(doc(db, "dostpay_settings", "config"), (snap) => {
+      if (snap.exists()) {
+        const d = snap.data();
+        if (d.RUB_INR) cfg.RUB_INR = Number(d.RUB_INR);
+        if (d.INR_RUB) cfg.INR_RUB = Number(d.INR_RUB);
+        if (d.feePct != null) cfg.feePct = Number(d.feePct);
+        if (d.eta) cfg.eta = d.eta;
+        if (d.ruBank) cfg.ruBank = d.ruBank;
+        if (d.inBank) cfg.inBank = d.inBank;
+        document.getElementById("heroEtaCard").textContent = cfg.eta;
+        document.getElementById("heroFeeCard").textContent = `${cfg.feePct}% flat`;
+        document.getElementById("lblFee").textContent = `DostPay fee (${cfg.feePct}%)`;
+        document.getElementById("etaVal").textContent = cfg.eta;
+        calcFromSend();
+      }
+    }, () => {});
+
+    function calcFromSend() {
+      const isRub = state.corridor === "RUB_INR";
+      const rate = cfg[state.corridor];
+      const send = Math.max(0, Number(state.sendAmount) || 0);
+      const fee = send * (cfg.feePct / 100);
+      const recv = Math.round(Math.max(0, send - fee) * rate);
+      document.getElementById("outAmt").value = recv;
+      updateReadouts(fee, recv, rate, isRub);
+    }
+
+    function calcFromReceive() {
+      const isRub = state.corridor === "RUB_INR";
+      const rate = cfg[state.corridor];
+      const recv = Math.max(0, Number(document.getElementById("outAmt").value) || 0);
+      const send = Math.round((recv / rate) / (1 - cfg.feePct / 100));
+      state.sendAmount = send;
+      document.getElementById("sendAmt").value = send;
+      updateReadouts(send * (cfg.feePct / 100), recv, rate, isRub);
+    }
+
+    function updateReadouts(fee, recv, rate, isRub) {
+      const sSym = isRub ? "₽" : "₹";
+      const rSym = isRub ? "₹" : "₽";
+      document.getElementById("ratePill").textContent = isRub ? `1 RUB = ${rate.toFixed(3)} INR` : `1 INR = ${rate.toFixed(3)} RUB`;
+      document.getElementById("sendCurrBadge").textContent = isRub ? "🇷🇺 RUB" : "🇮🇳 INR";
+      document.getElementById("outCurrBadge").textContent = isRub ? "🇮🇳 INR" : "🇷🇺 RUB";
+      document.getElementById("feeVal").textContent = `${fmtNum(fee)} ${sSym}`;
+      document.getElementById("methodVal").textContent = isRub ? "UPI / IMPS Instant (India)" : "SBP / T-Bank / Sber (Russia)";
+      const saved = Math.round(recv * 0.037);
+      document.getElementById("savingsStrip").innerHTML = `<span>✓ You save ${rSym}${fmtNum(saved)} vs traditional agents</span><span class="num">0% hidden markup</span>`;
+    }
+
+    function renderOrders() {
+      const box = document.getElementById("ordersList");
+      if (!state.user) {
+        box.innerHTML = `<div style="text-align:center;padding:28px;color:var(--ink2);">Please <b>Sign In</b> to view and track your live transfers.</div>`;
+        return;
+      }
+      if (!state.orders.length) {
+        box.innerHTML = `<div style="text-align:center;padding:28px;color:var(--ink2);">No transfers yet. Create your first transfer from Send Money!</div>`;
+        return;
+      }
+      const steps = I18N[state.lang].steps;
+      box.innerHTML = state.orders.map(o => {
+        const isRub = o.corridor === "RUB_INR";
+        const sSym = isRub ? "₽" : "₹";
+        const rSym = isRub ? "₹" : "₽";
+        const st = Number(o.step || 1);
+        const badgeCls = st >= 4 ? "status-done" : st === 3 ? "status-match" : "status-pending";
+        const stepsHtml = steps.map((lbl, i) => {
+          const n = i + 1;
+          const cls = n < st ? "done" : n === st ? (st === 4 ? "done" : "curr") : "";
+          return `<div class="prog-step ${cls}">${lbl}</div>`;
+        }).join("");
+        return `
+          <div class="order-item">
+            <div class="order-top">
+              <div>
+                <div style="font-size:14.5px;font-weight:800;color:var(--navy);">${o.orderCode || o.id} • ${o.recipient}</div>
+                <div style="font-size:12.5px;color:var(--ink2);margin-top:2px;">${o.account} • ${o.purpose}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span class="num" style="font-weight:800;font-size:14.5px;color:var(--brand);">${fmtNum(o.send)} ${sSym} → ${fmtNum(o.receive)} ${rSym}</span>
+                <span class="status-badge ${badgeCls}">${steps[st - 1]}</span>
+              </div>
+            </div>
+            <div class="progress-bar">${stepsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function render() {
+      const t = I18N[state.lang];
+      document.getElementById("logoTag").textContent = t.logoTag;
+      document.getElementById("tabSend").textContent = t.tabSend;
+      document.getElementById("tabTrack").textContent = t.tabTrack;
+      document.getElementById("tabKyc").textContent = t.tabKyc;
+      document.getElementById("heroEyebrow").textContent = t.heroEyebrow;
+      document.getElementById("heroTitle").innerHTML = t.heroTitle;
+      document.getElementById("heroSub").textContent = t.heroSub;
+      document.getElementById("pillRubInr").textContent = t.pillRubInr;
+      document.getElementById("pillInrRub").textContent = t.pillInrRub;
+      document.getElementById("calcHeading").textContent = t.calcHeading;
+      document.getElementById("lblYouSend").textContent = t.lblYouSend;
+      document.getElementById("lblTheyGet").textContent = t.lblTheyGet;
+      document.getElementById("btnStartTransfer").textContent = t.btnStart;
+
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === state.lang));
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
+      document.querySelectorAll(".mob-tab").forEach(b => {
+        b.classList.toggle("btn-primary", b.dataset.view === state.view);
+        b.classList.toggle("btn-outline", b.dataset.view !== state.view);
+      });
+      document.getElementById("viewSend").classList.toggle("hidden", state.view !== "send");
+      document.getElementById("viewTrack").classList.toggle("hidden", state.view !== "track");
+      document.getElementById("viewKyc").classList.toggle("hidden", state.view !== "kyc");
+      document.getElementById("corridorSelect").value = state.corridor;
+      document.getElementById("pillRubInr").classList.toggle("active", state.corridor === "RUB_INR");
+      document.getElementById("pillInrRub").classList.toggle("active", state.corridor === "INR_RUB");
+      calcFromSend();
+      renderOrders();
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      state.user = user;
+      const btn = document.getElementById("btnAuthNav");
+      if (state.unsubOrders) { state.unsubOrders(); state.unsubOrders = null; }
+      if (state.unsubKyc) { state.unsubKyc(); state.unsubKyc = null; }
+
+      if (user) {
+        btn.textContent = "Sign Out";
+        const q = query(collection(db, "dostpay_orders"), where("uid", "==", user.uid));
+        state.unsubOrders = onSnapshot(q, (snap) => {
+          state.orders = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+          renderOrders();
+        });
+        state.unsubKyc = onSnapshot(doc(db, "dostpay_kyc", user.uid), (snap) => {
+          const badge = document.getElementById("kycStatusBadge");
+          if (!snap.exists()) {
+            badge.className = "status-badge status-pending";
+            badge.textContent = "Tier 1 Basic (Submit KYC for Tier 2)";
+          } else {
+            const st = snap.data().status || "pending";
+            badge.className = "status-badge " + (st === "approved" ? "status-done" : "status-pending");
+            badge.textContent = st === "approved" ? "✓ Tier 2 Verified (500,000 ₽ / ₹5,00,000)" : st === "rejected" ? "✕ KYC Rejected — Please Resubmit" : "⏳ KYC Under Review";
+          }
+        });
+      } else {
+        btn.textContent = "Sign In";
+        state.orders = [];
+        renderOrders();
+      }
+    });
+
+    function setCorridor(c) {
+      state.corridor = c;
+      state.sendAmount = c === "RUB_INR" ? 50000 : 40000;
+      document.getElementById("sendAmt").value = state.sendAmount;
+      render();
+    }
+
+    function openTransferModal() {
+      if (!state.user) {
+        document.getElementById("authModal").classList.add("open");
+        showToast("Please Sign In or Create Account first.");
+        return;
+      }
+      const isRub = state.corridor === "RUB_INR";
+      const sSym = isRub ? "₽" : "₹";
+      const rSym = isRub ? "₹" : "₽";
+      const send = Number(document.getElementById("sendAmt").value) || 0;
+      const recv = Number(document.getElementById("outAmt").value) || 0;
+      document.getElementById("modalSummary").innerHTML = `
+        <div style="display:flex;justify-content:space-between;"><span>Corridor:</span><b>${isRub ? "🇷🇺 Russia → 🇮🇳 India" : "🇮🇳 India → 🇷🇺 Russia"}</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>You Send:</span><b class="num">${fmtNum(send)} ${sSym}</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>Recipient Gets:</span><b class="num" style="color:var(--emerald-ink);">${fmtNum(recv)} ${rSym}</b></div>
+      `;
+      document.getElementById("settleBox").innerHTML = `<b>Local Settlement Account:</b><br/>${isRub ? cfg.ruBank : cfg.inBank}`;
+      document.getElementById("transferModal").classList.add("open");
+    }
+
+    // Wire events
+    document.querySelectorAll(".nav-tab, .mob-tab").forEach(b => b.addEventListener("click", () => { state.view = b.dataset.view; render(); }));
+    document.getElementById("logoHomeBtn").addEventListener("click", (e) => { e.preventDefault(); state.view = "send"; render(); });
+    document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => { state.lang = b.dataset.lang; render(); }));
+    document.getElementById("pillRubInr").addEventListener("click", () => setCorridor("RUB_INR"));
+    document.getElementById("pillInrRub").addEventListener("click", () => setCorridor("INR_RUB"));
+    document.getElementById("corridorSelect").addEventListener("change", (e) => setCorridor(e.target.value));
+    document.getElementById("btnSwap").addEventListener("click", () => setCorridor(state.corridor === "RUB_INR" ? "INR_RUB" : "RUB_INR"));
+    document.getElementById("sendAmt").addEventListener("input", (e) => { state.sendAmount = e.target.value; calcFromSend(); });
+    document.getElementById("outAmt").addEventListener("input", () => calcFromReceive());
+    document.getElementById("btnStartTransfer").addEventListener("click", openTransferModal);
+    document.getElementById("btnNewFromTrack").addEventListener("click", () => { state.view = "send"; render(); });
+    document.getElementById("btnCloseModal").addEventListener("click", () => document.getElementById("transferModal").classList.remove("open"));
+    document.getElementById("btnCloseAuth").addEventListener("click", () => document.getElementById("authModal").classList.remove("open"));
+
+    document.getElementById("btnAuthNav").addEventListener("click", async () => {
+      if (state.user) {
+        await signOut(auth);
+        showToast("Signed out.");
+      } else {
+        document.getElementById("authModal").classList.add("open");
+      }
+    });
+
+    document.getElementById("btnToggleAuthMode").addEventListener("click", () => {
+      state.authMode = state.authMode === "signin" ? "signup" : "signin";
+      document.getElementById("authModalTitle").textContent = state.authMode === "signin" ? "Sign In to DostPay" : "Create DostPay Account";
+      document.getElementById("btnAuthSubmit").textContent = state.authMode === "signin" ? "Sign In" : "Create Account";
+      document.getElementById("btnToggleAuthMode").textContent = state.authMode === "signin" ? "Create Account" : "Sign In Instead";
+    });
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPass").value;
+      try {
+        if (state.authMode === "signin") await signInWithEmailAndPassword(auth, email, pass);
+        else await createUserWithEmailAndPassword(auth, email, pass);
+        document.getElementById("authModal").classList.remove("open");
+        document.getElementById("authForm").reset();
+        showToast("✓ Welcome to DostPay!");
+      } catch (err) {
+        showToast("Auth error: " + (err.code || err.message));
+      }
+    });
+
+    document.getElementById("transferForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.user) return;
+      const orderCode = "DP-2026-" + Math.floor(1000 + Math.random() * 8999);
+      try {
+        await addDoc(collection(db, "dostpay_orders"), {
+          orderCode,
+          uid: state.user.uid,
+          senderEmail: state.user.email,
+          corridor: state.corridor,
+          send: Number(document.getElementById("sendAmt").value) || 0,
+          receive: Number(document.getElementById("outAmt").value) || 0,
+          recipient: document.getElementById("recName").value.trim(),
+          account: document.getElementById("recAccount").value.trim(),
+          purpose: document.getElementById("recPurpose").value,
+          step: 1,
+          createdMs: Date.now(),
+          createdAt: serverTimestamp()
+        });
+        document.getElementById("transferForm").reset();
+        document.getElementById("transferModal").classList.remove("open");
+        state.view = "track";
+        render();
+        showToast(`✓ Order ${orderCode} created! Complete local transfer.`);
+      } catch (err) {
+        showToast("Order error: " + (err.code || err.message));
+      }
+    });
+
+    document.getElementById("kycForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.user) {
+        document.getElementById("authModal").classList.add("open");
+        showToast("Please Sign In first to submit KYC.");
+        return;
+      }
+      try {
+        await setDoc(doc(db, "dostpay_kyc", state.user.uid), {
+          uid: state.user.uid,
+          email: state.user.email,
+          name: document.getElementById("kycName").value.trim(),
+          role: document.getElementById("kycRole").value,
+          docType: document.getElementById("kycDoc").value,
+          docNum: document.getElementById("kycNum").value.trim(),
+          status: "pending",
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        document.getElementById("kycForm").reset();
+        showToast("✓ KYC submitted! Admin will review shortly.");
+      } catch (err) {
+        showToast("KYC error: " + (err.code || err.message));
+      }
+    });
+
+    render();
+  </script>
 </body>
 </html>

@@ -1,328 +1,601 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="referrer" content="no-referrer" />
-<title>ArthaPay — Admin & KYC Verification Desk</title>
-<style>
-  :root { --bg:#f4f6fa; --surface:#fff; --tile:#f8fafc; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0; }
-  body.dark { --bg:#091124; --surface:#111c38; --tile:#17254a; --ink:#f1f5f9; --muted:#94a3b8; --border:#233563; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-  .topbar { background:#0b1f44; color:#fff; padding:13px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
-  .wrap { max-width:1100px; margin:20px auto; padding:0 16px 40px; }
-  .layout { display:grid; grid-template-columns:300px 1fr; gap:16px; align-items:start; }
-  @media (max-width:820px) { .layout { grid-template-columns:1fr; } }
-  .panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:0 6px 22px rgba(15,23,42,.06); }
-  .cand-row { display:flex; align-items:center; gap:10px; padding:10px; border-radius:12px; cursor:pointer; border:1px solid transparent; margin-bottom:6px; }
-  .cand-row:hover { background:var(--tile); }
-  .cand-row.active { background:#eff6ff; border-color:#bfdbfe; color:#0f172a; }
-  .av-sm { width:38px; height:38px; border-radius:10px; background:#1d4ed8; color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-  .detail-card { background:var(--surface); border:1px solid var(--border); border-radius:18px; overflow:hidden; box-shadow:0 10px 30px rgba(15,23,42,.08); }
-  .blue-head { background:linear-gradient(135deg,#1d4ed8 0%,#1e40af 100%); color:#fff; padding:20px; }
-  .head-top { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
-  .av-lg { width:54px; height:54px; border-radius:14px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); font-size:20px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-  .head-actions { display:flex; gap:8px; flex-wrap:wrap; }
-  .pill-btn { border:none; padding:7px 13px; border-radius:9px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
-  .b-ok { background:#10b981; color:#fff; }
-  .b-pen { background:rgba(255,255,255,.18); color:#fff; }
-  .b-ban { background:#fef3c7; color:#92400e; }
-  .b-del { background:#fee2e2; color:#b91c1c; }
-  .detail-body { padding:18px 20px; }
-  .tile-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
-  @media (max-width:560px) { .tile-grid { grid-template-columns:1fr; } }
-  .tile { background:var(--tile); border:1px solid var(--border); border-radius:12px; padding:11px 14px; }
-  .tile-lbl { font-size:10px; font-weight:800; color:var(--muted); letter-spacing:.5px; text-transform:uppercase; margin-bottom:4px; }
-  .tile-val { font-size:14px; font-weight:700; word-break:break-word; }
-  .doc-bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
-  .doc-btn { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:9px 14px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; }
-  .cred-box { background:var(--tile); border:1px dashed #94a3b8; border-radius:12px; padding:12px 14px; font-size:13px; }
-  input { background:var(--tile); color:var(--ink); border:1px solid var(--border); }
-</style>
-<style id="artha-vault-theme">
-  html, body { max-width:100%; overflow-x:hidden; }
-  :root {
-    --bg:#f2f4f8; --surface:#ffffff; --surface2:#e9edf5; --tile:#eef2f7;
-    --ink:#0f172a; --muted:#475569; --border:rgba(180,139,53,.28);
-    --royal:#b48b35; --navy:#0a0d12;
-  }
-  .topbar {
-    background:rgba(255,255,255,.92) !important; backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--border) !important; color:var(--ink) !important;
-  }
-  body.dark {
-    --bg:#0a0d12 !important; --surface:#121721 !important; --surface2:#181f2c !important;
-    --tile:#181f2c !important; --ink:#f1f5f9 !important; --muted:#9ca3af !important;
-    --border:rgba(212,175,55,.22) !important; --royal:#e6c465 !important;
-    --shadow:0 24px 55px rgba(0,0,0,.55) !important;
-    background-color:#0a0d12 !important;
-    background-image:radial-gradient(ellipse 80% 45% at 50% 0%,rgba(30,58,138,.22),rgba(212,175,55,.07) 45%,transparent 75%) !important;
-  }
-  body.dark .topbar {
-    background:rgba(10,13,18,.90) !important; backdrop-filter:blur(14px);
-    border-bottom:1px solid rgba(212,175,55,.28) !important; color:#f1f5f9 !important;
-  }
-  body.dark .topbar .brand, body.dark .topbar a, body.dark .topbar strong { color:#f1f5f9 !important; }
-  .topbar img[src*="logo.webp"] {
-    box-shadow:0 0 16px rgba(212,175,55,.26), 0 4px 12px rgba(0,0,0,.4) !important;
-    border:1px solid rgba(212,175,55,.38) !important;
-  }
-  .btn-royal, .btn-primary, button.btn {
-    background:linear-gradient(135deg,#e6c465 0%,#c89b3c 100%) !important;
-    color:#0a0d12 !important; font-weight:800 !important; border:none !important;
-    box-shadow:0 8px 24px rgba(200,155,60,.28) !important;
-  }
-  body.dark .card, body.dark .panel, body.dark .calc-card {
-    background:linear-gradient(180deg,rgba(18,23,33,.96),rgba(12,16,24,.99)) !important;
-    border:1px solid rgba(212,175,55,.22) !important;
-  }
-  body.dark .tab.active {
-    background:#181f2c !important; color:#e6c465 !important;
-    border:1px solid rgba(212,175,55,.32) !important;
-  }
-  #savingsStrip, body.dark .badge-green, body.dark .pill {
-    background:rgba(212,175,55,.12) !important; color:#ecc96d !important;
-    border:1px solid rgba(212,175,55,.32) !important;
-  }
-  #savingsStrip {
-    margin:10px 0 12px; padding:10px 12px; border-radius:11px; font-size:12px; font-weight:700;
-    display:flex; justify-content:space-between; align-items:center; gap:8px;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DostPay Admin — Live Two-Way Netting &amp; FX Desk</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --navy: #0b1633;
+      --navy2: #142654;
+      --ink: #0f172a;
+      --ink2: #475569;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #1d4ed8;
+      --brand-soft: #eff6ff;
+      --gold: #d4a017;
+      --gold-soft: #fef9e7;
+      --emerald: #10b981;
+      --emerald-ink: #047857;
+      --emerald-soft: #ecfdf5;
+      --red-ink: #b91c1c;
+      --red-soft: #fef2f2;
+      --amber-ink: #b45309;
+      --amber-soft: #fffbeb;
+      --radius: 16px;
+      --shadow-sm: 0 2px 6px rgba(11, 22, 51, 0.06);
+      --shadow-md: 0 18px 36px -14px rgba(11, 22, 51, 0.2);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    .num { font-variant-numeric: tabular-nums; }
+    .container { max-width: 1240px; width: 100%; margin: 0 auto; padding: 0 20px; }
+
+    /* Top Royal Navy Admin Bar */
+    header {
+      background: linear-gradient(135deg, #08122b 0%, #132554 100%);
+      color: #fff;
+      border-bottom: 3px solid rgba(212, 160, 23, 0.45);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav-bar {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 11px; }
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #d4a017 0%, #f6d365 100%);
+      color: #0b1633;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-sub { font-size: 10.5px; color: #fde68a; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #6ee7b7;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .lang-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .lang-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* Subnav Tabs */
+    .subnav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 0;
+    }
+    .tabs-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .tab-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink2);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 15px;
+      border-radius: 10px;
+      transition: all 0.15s;
+    }
+    .tab-btn.active { background: var(--navy); color: #fde68a; border-color: var(--navy); }
+
+    main { flex: 1; padding: 24px 0 44px; }
+
+    /* KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid rgba(11, 22, 51, 0.08);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--brand);
+    }
+    .kpi-card.gold::before { background: var(--gold); }
+    .kpi-card.green::before { background: var(--emerald); }
+    .kpi-card.navy::before { background: var(--navy); }
+    .kpi-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--navy); margin-top: 6px; line-height: 1.15; }
+    .kpi-sub { font-size: 12px; color: var(--ink2); margin-top: 4px; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(11, 22, 51, 0.08);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .card-title { font-size: 18px; font-weight: 800; color: var(--navy); }
+    .card-sub { font-size: 13px; color: var(--ink2); margin-top: 2px; }
+
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink2);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .pill.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: linear-gradient(135deg, #0b1633, #1d4ed8); color: #fff; }
+    .btn-primary:hover { opacity: 0.94; }
+    .btn-green { background: var(--emerald-soft); color: var(--emerald-ink); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .btn-green:hover { background: var(--emerald); color: #fff; }
+    .btn-red { background: var(--red-soft); color: var(--red-ink); border: 1px solid rgba(185, 28, 28, 0.25); }
+    .btn-red:hover { background: var(--red-ink); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+    /* Table / Rows */
+    .list-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .row-card {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 14px 16px;
+      background: #fbfcff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .b-rub { background: #eff6ff; color: #1d4ed8; }
+    .b-inr { background: #fef9e7; color: #9a6e0a; }
+    .b-pending { background: var(--amber-soft); color: var(--amber-ink); }
+    .b-match { background: var(--brand-soft); color: var(--brand); }
+    .b-done { background: var(--emerald-soft); color: var(--emerald-ink); }
+    .b-rej { background: var(--red-soft); color: var(--red-ink); }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--brand); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 70;
+      background: var(--navy);
+      color: #fde68a;
+      border: 1px solid rgba(212, 160, 23, 0.4);
+      padding: 12px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      display: none;
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-<div class="topbar">
-  <strong>🛡️ ArthaPay — Admin & KYC Desk</strong>
-  <div style="display:flex;gap:8px;align-items:center;">
-    <button id="themeBtn" onclick="toggleTheme()" style="background:rgba(255,255,255,.15);color:#fff;border:none;padding:6px 10px;border-radius:7px;cursor:pointer;font-weight:700;">🌙</button>
-    <button id="admLockBtn" onclick="lockAdmin()" style="display:none;background:#dc2626;color:#fff;border:none;padding:6px 11px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">🔒 Lock</button>
-    <a href="/" style="color:#fff;text-decoration:none;font-size:13px;font-weight:700;">← Home</a>
-  </div>
-</div>
-
-<div class="wrap">
-  <div id="gateBox" class="panel" style="max-width:420px;margin:40px auto;padding:22px;">
-    <h2 style="margin-bottom:8px;">🔒 Employee Security Gate</h2>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Enter authorized Employee Passcode to view & verify candidates.</p>
-    <input id="admPwd" type="password" placeholder="Employee Passcode" style="width:100%;padding:10px;border-radius:9px;font-size:14px;margin-bottom:10px;" />
-    <button class="pill-btn" style="width:100%;justify-content:center;background:#1d4ed8;color:#fff;padding:11px;" onclick="unlockAdmin()">Unlock Desk →</button>
-    <div id="gateErr" style="color:#dc2626;font-size:12px;font-weight:700;margin-top:8px;"></div>
-  </div>
-
-  <div id="deskBox" style="display:none;">
-    <div class="layout">
-      <div class="panel">
-        <input id="candSearch" placeholder="Search name, country..." oninput="render()" style="width:100%;padding:9px 11px;border-radius:10px;font-size:13px;margin-bottom:10px;" />
-        <div id="candList"></div>
+  <header>
+    <div class="container nav-bar">
+      <div class="brand-wrap">
+        <div class="logo-mark">DP</div>
+        <div>
+          <div class="brand-title">DostPay Admin</div>
+          <div class="brand-sub">Live Netting &amp; FX Desk • primal-future-wf900</div>
+        </div>
       </div>
-      <div id="candDetail"></div>
+      <div class="nav-right">
+        <span class="mode-pill" id="connPill">● Connecting...</span>
+        <button type="button" class="lang-btn" id="btnLang">Русский</button>
+        <button type="button" class="lang-btn hidden" id="btnAdminSignOut">Sign Out</button>
+      </div>
     </div>
-  </div>
-</div>
+  </header>
 
-<div id="docModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:99;align-items:center;justify-content:center;padding:16px;" onclick="this.style.display='none'">
-  <div style="background:#fff;color:#0f172a;border-radius:16px;max-width:680px;width:100%;padding:16px;max-height:90vh;overflow:auto;" onclick="event.stopPropagation()">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong id="docTitle">Document Preview</strong>
-      <button onclick="document.getElementById('docModal').style.display='none'" style="border:none;background:#f1f5f9;padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:700;">✕</button>
+  <!-- Admin Login Gate -->
+  <main id="adminLoginGate">
+    <div class="container" style="max-width:440px;margin-top:40px;">
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:6px;">Admin Sign In</h2>
+        <p class="card-sub" style="margin-bottom:16px;">Authorized emails only (rajgaikwad9891@gmail.com / tushar.shirsagar93@gmail.com)</p>
+        <form id="adminLoginForm">
+          <div class="field" style="margin-bottom:12px;">
+            <label for="admEmail">Admin Email</label>
+            <input type="email" id="admEmail" required placeholder="rajgaikwad9891@gmail.com" />
+          </div>
+          <div class="field" style="margin-bottom:16px;">
+            <label for="admPass">Password</label>
+            <input type="password" id="admPass" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Sign In to Admin Desk →</button>
+        </form>
+      </div>
     </div>
-    <div id="docBody" style="text-align:center;"></div>
-  </div>
-</div>
+  </main>
 
-<script>
-const ADMIN_HASH = "89cc100c3ee855ef208fe73296739c011a7bf566474b492022c80ef1b37c3a30";
-const C_MAP = { IN:"🇮🇳 India", PK:"🇵🇰 Pakistan", NP:"🇳🇵 Nepal", BD:"🇧🇩 Bangladesh", LK:"🇱🇰 Sri Lanka", OTHER:"🌍 Other" };
-let selectedId = null;
+  <!-- Admin Dashboard (Hidden until authorized) -->
+  <div id="adminDashboard" class="hidden">
+    <div class="subnav">
+      <div class="container tabs-row">
+        <div class="tab-group">
+          <button type="button" class="tab-btn active" data-tab="orders" id="tabOrders">⇄ Orders &amp; Netting</button>
+          <button type="button" class="tab-btn" data-tab="rates" id="tabRates">💱 FX Rates &amp; Accounts</button>
+          <button type="button" class="tab-btn" data-tab="kyc" id="tabKyc">🛡️ KYC Approvals</button>
+        </div>
+        <div style="font-size:12px;color:var(--ink2);font-weight:700;" id="adminEmailLbl"></div>
+      </div>
+    </div>
 
-function esc(v){ return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
-function fmtAdmWait(sec){ const m=Math.floor(sec/60), s=sec%60; return `${m}m ${s}s`; }
-function initials(n){ return (n||"DP").trim().split(/\s+/).map(w=>w[0]).join("").toUpperCase().slice(0,2); }
-async function sha256(txt){
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
-  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
-}
-function toggleTheme(){
-  document.body.classList.toggle("dark");
-  const d = document.body.classList.contains("dark");
-  const b = document.getElementById("themeBtn");
-  if(b) b.textContent = d ? "☀️" : "🌙";
-  try{ localStorage.setItem("dp_theme_v3", d ? "dark" : "light"); }catch(_){}
-}
-async function unlockAdmin(){
-  const err = document.getElementById("gateErr");
-  const lk = Number(localStorage.getItem("dp_adm_lock_until") || 0);
-  if(Date.now() < lk){
-    const rem = Math.ceil((lk - Date.now())/1000);
-    err.textContent = `🔒 Locked for ${fmtAdmWait(rem)}. 🚨 Security SMS Alert sent to Admin mobile.`;
-    return;
-  }
-  const p = document.getElementById("admPwd").value;
-  if((await sha256("DP_SALT_2026:" + p)) === ADMIN_HASH){
-    sessionStorage.setItem("dp_adm_ok", "1");
-    localStorage.removeItem("dp_adm_fails");
-    localStorage.removeItem("dp_adm_lock_until");
-    showDesk();
-  } else {
-    const f = Number(localStorage.getItem("dp_adm_fails") || 0) + 1;
-    localStorage.setItem("dp_adm_fails", String(f));
-    if(f >= 3){
-      localStorage.setItem("dp_adm_lock_until", String(Date.now() + 1800000));
-      localStorage.setItem("dp_adm_fails", "0");
-      err.textContent = "🚨 Security SMS Alert sent to Admin mobile: 3 failed attempts! Locked for 30 minutes.";
-    } else {
-      err.textContent = `Invalid Employee Passcode (${f}/3 attempts).`;
-    }
-  }
-}
-function lockAdmin(){
-  sessionStorage.removeItem("dp_adm_ok");
-  document.getElementById("deskBox").style.display = "none";
-  document.getElementById("admLockBtn").style.display = "none";
-  document.getElementById("gateBox").style.display = "block";
-}
-function showDesk(){
-  document.getElementById("gateBox").style.display = "none";
-  document.getElementById("deskBox").style.display = "block";
-  document.getElementById("admLockBtn").style.display = "inline-block";
-  render();
-}
-const DP_RTDB = "https://dostpay-live-9891-default-rtdb.asia-southeast1.firebasedatabase.app/dostpay_requests.json";
-async function getReqs(){
-  try{
-    const r = await fetch(DP_RTDB + "?t=" + Date.now(), {cache:"no-store"});
-    if(r.ok){
-      const d = await r.json();
-      const arr = Array.isArray(d) ? d : (d && typeof d === "object" ? Object.values(d) : []);
-      localStorage.setItem("dp_requests_v1", JSON.stringify(arr));
-      return arr;
-    }
-  }catch(_){}
-  try{ return JSON.parse(localStorage.getItem("dp_requests_v1")||"[]"); }catch(_){ return []; }
-}
-async function saveReqs(arr){
-  localStorage.setItem("dp_requests_v1", JSON.stringify(arr));
-  try{
-    await fetch(DP_RTDB, {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(arr)});
-  }catch(_){}
-}
-
-async function viewDoc(id, kind){
-  const r = (await getReqs()).find(x => x.id === id);
-  if(!r) return;
-  const src = kind === "nat" ? r.natDoc : r.passDoc;
-  document.getElementById("docTitle").textContent = (kind === "nat" ? "Verify National ID: " : "Verify Passport: ") + r.name;
-  const body = document.getElementById("docBody");
-  body.innerHTML = "";
-  const info = document.createElement("div");
-  info.style.cssText = "text-align:left;background:#f1f5f9;color:#0f172a;padding:10px 12px;border-radius:10px;margin-bottom:10px;font-size:13px;line-height:1.5;";
-  info.innerHTML = `<b>Typed by Candidate — Cross-Check with Photo:</b><br>Name: <b>${esc(r.name)}</b> · Country: <b>${esc(r.country)}</b><br>National ID: <b>${esc(r.natId)}</b> · Passport: <b>${esc(r.passport)}</b>`;
-  body.appendChild(info);
-  if(!src){ body.appendChild(document.createTextNode("No document uploaded.")); }
-  else if(src.startsWith("data:application/pdf")){
-    const fr = document.createElement("iframe"); fr.src = src; fr.style.cssText = "width:100%;height:65vh;border:none;"; body.appendChild(fr);
-  } else if(src.startsWith("data:image/")){
-    const im = document.createElement("img"); im.src = src; im.style.cssText = "max-width:100%;border-radius:10px;border:1px solid #e2e8f0;"; body.appendChild(im);
-  } else { body.appendChild(document.createTextNode("Blocked unsafe file.")); }
-  document.getElementById("docModal").style.display = "flex";
-}
-
-async function setStatus(id, st){
-  const reqs = (await getReqs());
-  const r = reqs.find(x => x.id === id);
-  if(!r) return;
-  if(st === "approved"){
-    const first = r.name.trim().toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8) || "user";
-    const bytes = crypto.getRandomValues(new Uint32Array(2));
-    r.status = "approved";
-    if(!r.username) r.username = "dp_" + first + "_" + (1000 + (bytes[0] % 9000));
-    if(!r.pwdHash){ r.password = "Dost@" + (1000 + (bytes[1] % 9000)) + "!"; r.mustReset = true; }
-  } else if(st === "rejected"){
-    const inp = document.getElementById("rej_" + id);
-    r.status = "rejected";
-    r.rejectReason = (inp && inp.value.trim()) || "Document / Data mismatch";
-  } else {
-    r.status = st;
-  }
-  await saveReqs(reqs);
-  render();
-}
-async function delReq(id){
-  const reqs = (await getReqs()).filter(x => x.id !== id);
-  await saveReqs(reqs);
-  selectedId = reqs[0] ? reqs[0].id : null;
-  render();
-}
-
-async function render(){
-  const q = (document.getElementById("candSearch").value || "").toLowerCase();
-  const all = (await getReqs());
-  const list = all.filter(r => !q || r.name.toLowerCase().includes(q) || (C_MAP[r.country]||r.country).toLowerCase().includes(q));
-  if(!selectedId && list.length) selectedId = list[0].id;
-  document.getElementById("candList").innerHTML = list.length ? list.map(r => {
-    const icon = r.status==="approved" ? "✅" : (r.status==="banned" ? "🚫" : (r.status==="rejected" ? "❌" : "⏳"));
-    return `<div class="cand-row ${r.id===selectedId?'active':''}" onclick="selectedId=${Number(r.id)};render()">
-      <div class="av-sm">${esc(initials(r.name))}</div>
-      <div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.name)}</div><div style="font-size:11px;color:var(--muted);">${esc(C_MAP[r.country]||r.country)}</div></div>
-      <span>${icon}</span>
-    </div>`;
-  }).join("") : '<div style="font-size:13px;color:var(--muted);padding:10px;">No candidates yet.</div>';
-
-  const r = list.find(x => x.id === selectedId) || list[0];
-  if(!r){ document.getElementById("candDetail").innerHTML = '<div class="panel">Select a candidate to inspect details & documents.</div>'; return; }
-  const isApp = r.status==="approved", isRej = r.status==="rejected", isBan = r.status==="banned";
-  const stLbl = isApp ? "✅ Verified" : (isBan ? "🚫 Banned" : (isRej ? "❌ Rejected" : "⏳ Pending"));
-  const waText = encodeURIComponent(`ArthaPay Account Approved!\nUsername: ${r.username}\nTemporary Password: ${r.password}\nLogin at: ${location.origin}/login`);
-
-  document.getElementById("candDetail").innerHTML = `
-    <div class="detail-card">
-      <div class="blue-head">
-        <div class="head-top">
-          <div class="av-lg">${esc(initials(r.name))}</div>
-          <div>
-            <div style="font-size:20px;font-weight:900;">${esc(r.name)}</div>
-            <div style="font-size:13px;opacity:.9;">${r.username ? "@"+esc(r.username)+" · " : ""}${stLbl}</div>
+    <main>
+      <div class="container">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-lbl" id="k1Lbl">Workers Volume (RUB → INR)</div>
+            <div class="kpi-val num" id="k1Val">0 ₽</div>
+            <div class="kpi-sub">Total RUB orders</div>
+          </div>
+          <div class="kpi-card gold">
+            <div class="kpi-lbl" id="k2Lbl">Students Volume (INR → RUB)</div>
+            <div class="kpi-val num" id="k2Val">₹0</div>
+            <div class="kpi-sub">Total INR orders</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-lbl" id="k3Lbl">Auto-Netting Match Ratio</div>
+            <div class="kpi-val num" id="k3Val" style="color:var(--emerald-ink);">0%</div>
+            <div class="kpi-sub">Natural two-way offset</div>
+          </div>
+          <div class="kpi-card navy">
+            <div class="kpi-lbl" id="k4Lbl">Pending KYC Queue</div>
+            <div class="kpi-val num" id="k4Val">0</div>
+            <div class="kpi-sub">Awaiting Tier 2 review</div>
           </div>
         </div>
-        <div class="head-actions">
-          ${!isApp ? `<button class="pill-btn b-ok" onclick="setStatus(${Number(r.id)},'approved')">✅ Approve</button>` : `<button class="pill-btn b-pen" onclick="setStatus(${Number(r.id)},'pending')">⏳ Mark Pending</button>`}
-          <button class="pill-btn b-ban" onclick="setStatus(${Number(r.id)},'banned')">🚫 Ban</button>
-          <button class="pill-btn b-del" onclick="delReq(${Number(r.id)})">🗑 Delete</button>
-        </div>
-      </div>
 
-      <div class="detail-body">
-        <div class="tile-grid">
-          <div class="tile"><div class="tile-lbl">CITIZENSHIP</div><div class="tile-val">${esc(C_MAP[r.country]||r.country)}</div></div>
-          <div class="tile"><div class="tile-lbl">NATIONAL ID</div><div class="tile-val">${esc(r.natId)}</div></div>
-          <div class="tile"><div class="tile-lbl">PASSPORT NO.</div><div class="tile-val">${esc(r.passport)}</div></div>
-          <div class="tile"><div class="tile-lbl">PHONE / WHATSAPP</div><div class="tile-val">${esc(r.phone)}</div></div>
-          <div class="tile"><div class="tile-lbl">EMAIL</div><div class="tile-val">${esc(r.email)}</div></div>
-          <div class="tile"><div class="tile-lbl">SUBMITTED</div><div class="tile-val">${esc(r.createdAt||"—")}</div></div>
-        </div>
-
-        <div class="doc-bar">
-          <button class="doc-btn" onclick="viewDoc(${Number(r.id)},'nat')">📄 View National ID</button>
-          <button class="doc-btn" onclick="viewDoc(${Number(r.id)},'pass')">🛂 View Passport</button>
-        </div>
-
-        ${isApp ? `
-          <div class="cred-box">
-            Username: <b>${esc(r.username)}</b> &nbsp;|&nbsp; Temp Password: <b>${r.mustReset ? esc(r.password) : "Reset by Candidate"}</b>
-            <div style="margin-top:8px;"><a class="pill-btn" style="background:#1d4ed8;color:#fff;text-decoration:none;" href="https://wa.me/${esc(r.phone).replace(/[^0-9]/g,'')}?text=${waText}" target="_blank" rel="noopener noreferrer">📱 Send Credentials via WhatsApp</a></div>
+        <div id="panelOrders" class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="ordTitle">Live Two-Way Orders &amp; Netting Queue</h2>
+              <p class="card-sub">Every status update syncs instantly to the user's tracker.</p>
+            </div>
+            <div class="filter-row">
+              <button type="button" class="pill active" data-filter="ALL">All</button>
+              <button type="button" class="pill" data-filter="RUB_INR">🇷🇺 RUB → 🇮🇳 INR</button>
+              <button type="button" class="pill" data-filter="INR_RUB">🇮🇳 INR → 🇷🇺 RUB</button>
+            </div>
           </div>
-        ` : (isRej ? `<div class="cred-box" style="color:#dc2626;border-color:#fca5a5;">Rejected: <b>${esc(r.rejectReason)}</b></div>` : `
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
-            <input id="rej_${Number(r.id)}" placeholder="Reject reason (e.g. Mismatch / Blur)" style="flex:1;min-width:180px;padding:8px 10px;border-radius:9px;font-size:13px;" />
-            <button class="pill-btn b-del" onclick="setStatus(${Number(r.id)},'rejected')">❌ Reject</button>
-          </div>`)}
-      </div>
-    </div>`;
-}
+          <div class="list-wrap" id="adminOrdersList"></div>
+        </div>
 
-try{ if(localStorage.getItem("dp_theme_v3") !== "light") toggleTheme(); }catch(_){}
-if(sessionStorage.getItem("dp_adm_ok") === "1") showDesk();
-</script>
+        <div id="panelRates" class="card hidden">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="ratesTitle">Live FX Rates, Fees &amp; Settlement Accounts</h2>
+              <p class="card-sub">Saved directly to Firestore (dostpay_settings/config).</p>
+            </div>
+          </div>
+          <form id="settingsForm">
+            <div class="form-grid">
+              <div class="field"><label for="cfgRubInr">Rate: 1 RUB → INR</label><input type="number" step="0.001" id="cfgRubInr" value="0.925" required /></div>
+              <div class="field"><label for="cfgInrRub">Rate: 1 INR → RUB</label><input type="number" step="0.001" id="cfgInrRub" value="1.081" required /></div>
+              <div class="field"><label for="cfgFee">Platform Fee (%)</label><input type="number" step="0.1" id="cfgFee" value="0.8" required /></div>
+              <div class="field"><label for="cfgEta">Estimated Settlement Time</label><input type="text" id="cfgEta" value="15–30 minutes" required /></div>
+              <div class="field"><label for="cfgRuBank">Russia Settlement Account (SBP / Bank)</label><input type="text" id="cfgRuBank" value="SBP +7 999 000-00-00 (DostPay Desk Moscow)" required /></div>
+              <div class="field"><label for="cfgInBank">India Settlement Account (UPI / IMPS)</label><input type="text" id="cfgInBank" value="dostpay.settle@icici (Verified India Desk)" required /></div>
+            </div>
+            <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary" id="btnSaveCfg">Save Live Rates &amp; Accounts</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="panelKyc" class="card hidden">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="kycTitle">KYC Verification Queue</h2>
+              <p class="card-sub">Approve or reject Tier 2 limit upgrades.</p>
+            </div>
+          </div>
+          <div class="list-wrap" id="adminKycList"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, updateDoc, collection, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDDy_MrCLzwr2k9XCEP75Ja9SLAxEW_4Gk",
+      authDomain: "primal-future-wf900.firebaseapp.com",
+      projectId: "primal-future-wf900",
+      storageBucket: "primal-future-wf900.firebasestorage.app",
+      messagingSenderId: "261659639080",
+      appId: "1:261659639080:web:c2a7b633d10578f769e41d"
+    };
+    const FIRESTORE_DB_ID = "ai-studio-2f4979af-3a7e-4055-b7fd-1742b177dd78";
+    const ADMIN_EMAILS = ["rajgaikwad9891@gmail.com", "tushar.shirsagar93@gmail.com"];
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app, FIRESTORE_DB_ID);
+
+    const STEPS_EN = ["1. Created", "2. Local Paid", "3. Matched", "4. Delivered"];
+    const STEPS_RU = ["1. Создан", "2. Оплачен", "3. Сматчен", "4. Доставлен"];
+    const state = { lang: "en", tab: "orders", filter: "ALL", orders: [], kycs: [] };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+    function fmt(n) { return Math.round(n || 0).toLocaleString("en-US"); }
+
+    function updateKpis() {
+      const rubTotal = state.orders.filter(o => o.corridor === "RUB_INR").reduce((a, b) => a + Number(b.send || 0), 0);
+      const inrTotal = state.orders.filter(o => o.corridor === "INR_RUB").reduce((a, b) => a + Number(b.send || 0), 0);
+      const rate = Number(document.getElementById("cfgRubInr").value) || 0.925;
+      const rubInInr = rubTotal * rate;
+      const ratio = rubInInr > 0 && inrTotal > 0 ? Math.min(100, Math.round((Math.min(rubInInr, inrTotal) / Math.max(rubInInr, inrTotal)) * 100)) : 0;
+      document.getElementById("k1Val").textContent = `${fmt(rubTotal)} ₽`;
+      document.getElementById("k2Val").textContent = `₹${fmt(inrTotal)}`;
+      document.getElementById("k3Val").textContent = state.lang === "ru" ? `${ratio}% Сматчено` : `${ratio}% Matched`;
+      document.getElementById("k4Val").textContent = String(state.kycs.filter(k => k.status === "pending").length);
+    }
+
+    function renderOrders() {
+      const steps = state.lang === "ru" ? STEPS_RU : STEPS_EN;
+      const list = state.orders.filter(o => state.filter === "ALL" || o.corridor === state.filter);
+      const box = document.getElementById("adminOrdersList");
+      if (!list.length) {
+        box.innerHTML = `<div style="padding:20px;text-align:center;color:var(--ink2);">No orders yet.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(o => {
+        const isRub = o.corridor === "RUB_INR";
+        const sSym = isRub ? "₽" : "₹";
+        const rSym = isRub ? "₹" : "₽";
+        const st = Number(o.step || 1);
+        const stCls = st >= 4 ? "b-done" : st === 3 ? "b-match" : "b-pending";
+        const nextTxt = st === 1 ? "Mark Local Paid" : st === 2 ? "Mark Matched" : "Mark Delivered";
+        return `
+          <div class="row-card">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <b style="font-size:14.5px;color:var(--navy);">${o.orderCode || o.id}</b>
+                <span class="badge ${isRub ? "b-rub" : "b-inr"}">${isRub ? "🇷🇺 RUB → 🇮🇳 INR" : "🇮🇳 INR → 🇷🇺 RUB"}</span>
+                <span class="badge ${stCls}">${steps[st - 1]}</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--ink2);margin-top:4px;">${o.senderEmail || "User"} → <b>${o.recipient}</b> (${o.account})</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="num" style="font-weight:800;font-size:15px;color:var(--navy);">${fmt(o.send)} ${sSym} → ${fmt(o.receive)} ${rSym}</span>
+              ${st < 4 ? `<button type="button" class="btn btn-green btn-sm adv-btn" data-id="${o.id}" data-next="${st + 1}">${nextTxt} →</button>` : `<span style="font-size:12px;font-weight:700;color:var(--emerald-ink);">✓ Settled</span>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll(".adv-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await updateDoc(doc(db, "dostpay_orders", btn.dataset.id), { step: Number(btn.dataset.next), updatedAt: serverTimestamp() });
+          showToast("✓ Order status updated live!");
+        });
+      });
+    }
+
+    function renderKycs() {
+      const box = document.getElementById("adminKycList");
+      if (!state.kycs.length) {
+        box.innerHTML = `<div style="padding:20px;text-align:center;color:var(--ink2);">No KYC submissions yet.</div>`;
+        return;
+      }
+      box.innerHTML = state.kycs.map(k => {
+        const cls = k.status === "approved" ? "b-done" : k.status === "rejected" ? "b-rej" : "b-pending";
+        return `
+          <div class="row-card">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <b style="font-size:14.5px;color:var(--navy);">${k.name || k.email}</b>
+                <span class="badge ${cls}">${k.status}</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--ink2);margin-top:3px;">${k.email} • ${k.role} • ${k.docType}: ${k.docNum}</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              ${k.status === "pending" ? `
+                <button type="button" class="btn btn-green btn-sm kyc-act" data-id="${k.id}" data-act="approved">✓ Approve</button>
+                <button type="button" class="btn btn-red btn-sm kyc-act" data-id="${k.id}" data-act="rejected">✕ Reject</button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll(".kyc-act").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await updateDoc(doc(db, "dostpay_kyc", btn.dataset.id), { status: btn.dataset.act, updatedAt: serverTimestamp() });
+          showToast(`✓ KYC marked as ${btn.dataset.act}`);
+        });
+      });
+    }
+
+    function render() {
+      const ru = state.lang === "ru";
+      document.getElementById("btnLang").textContent = ru ? "English" : "Русский";
+      document.getElementById("tabOrders").textContent = ru ? "⇄ Заявки и неттинг" : "⇄ Orders & Netting";
+      document.getElementById("tabRates").textContent = ru ? "💱 Курсы и счета" : "💱 FX Rates & Accounts";
+      document.getElementById("tabKyc").textContent = ru ? "🛡️ Проверка KYC" : "🛡️ KYC Approvals";
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+      document.querySelectorAll(".pill").forEach(b => b.classList.toggle("active", b.dataset.filter === state.filter));
+      document.getElementById("panelOrders").classList.toggle("hidden", state.tab !== "orders");
+      document.getElementById("panelRates").classList.toggle("hidden", state.tab !== "rates");
+      document.getElementById("panelKyc").classList.toggle("hidden", state.tab !== "kyc");
+      updateKpis(); renderOrders(); renderKycs();
+    }
+
+    let unsubs = [];
+    function startLiveListeners() {
+      unsubs.forEach(u => u()); unsubs = [];
+      unsubs.push(onSnapshot(doc(db, "dostpay_settings", "config"), (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          if (d.RUB_INR) document.getElementById("cfgRubInr").value = d.RUB_INR;
+          if (d.INR_RUB) document.getElementById("cfgInrRub").value = d.INR_RUB;
+          if (d.feePct != null) document.getElementById("cfgFee").value = d.feePct;
+          if (d.eta) document.getElementById("cfgEta").value = d.eta;
+          if (d.ruBank) document.getElementById("cfgRuBank").value = d.ruBank;
+          if (d.inBank) document.getElementById("cfgInBank").value = d.inBank;
+          updateKpis();
+        }
+      }));
+      unsubs.push(onSnapshot(collection(db, "dostpay_orders"), (snap) => {
+        state.orders = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+        render();
+      }));
+      unsubs.push(onSnapshot(collection(db, "dostpay_kyc"), (snap) => {
+        state.kycs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        render();
+      }));
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      const isAdm = user && ADMIN_EMAILS.includes((user.email || "").toLowerCase());
+      document.getElementById("adminLoginGate").classList.toggle("hidden", isAdm);
+      document.getElementById("adminDashboard").classList.toggle("hidden", !isAdm);
+      document.getElementById("btnAdminSignOut").classList.toggle("hidden", !user);
+      if (isAdm) {
+        document.getElementById("connPill").textContent = "● Live Firestore Connected";
+        document.getElementById("adminEmailLbl").textContent = "Admin: " + user.email;
+        startLiveListeners();
+      } else {
+        document.getElementById("connPill").textContent = user ? "✕ Unauthorized Email" : "● Sign In Required";
+      }
+    });
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("admEmail").value.trim(), document.getElementById("admPass").value);
+      } catch (err) {
+        showToast("Login failed: " + (err.code || err.message));
+      }
+    });
+    document.getElementById("btnAdminSignOut").addEventListener("click", () => signOut(auth));
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); }));
+    document.querySelectorAll(".pill").forEach(b => b.addEventListener("click", () => { state.filter = b.dataset.filter; render(); }));
+    document.getElementById("btnLang").addEventListener("click", () => { state.lang = state.lang === "en" ? "ru" : "en"; render(); });
+
+    document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await setDoc(doc(db, "dostpay_settings", "config"), {
+          RUB_INR: Number(document.getElementById("cfgRubInr").value),
+          INR_RUB: Number(document.getElementById("cfgInrRub").value),
+          feePct: Number(document.getElementById("cfgFee").value),
+          eta: document.getElementById("cfgEta").value.trim(),
+          ruBank: document.getElementById("cfgRuBank").value.trim(),
+          inBank: document.getElementById("cfgInBank").value.trim(),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        showToast("✓ Live FX rates & accounts updated for all users!");
+      } catch (err) {
+        showToast("Save error: " + (err.code || err.message));
+      }
+    });
+  </script>
 </body>
 </html>
