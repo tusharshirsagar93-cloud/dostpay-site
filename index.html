@@ -103,25 +103,38 @@
     .nav-tab.active { background: var(--navy); color: #fff; box-shadow: 0 4px 10px -4px rgba(11, 22, 51, 0.45); }
 
     .nav-right { display: flex; align-items: center; gap: 10px; }
-    .lang-group {
-      display: inline-flex;
+    .lang-select {
+      appearance: none;
+      -webkit-appearance: none;
       background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 3px;
-      gap: 2px;
-    }
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: var(--ink2);
-      font-size: 12px;
+      border: 1.5px solid var(--line);
+      color: var(--navy);
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 7px;
-      transition: all 0.15s;
+      padding: 8px 26px 8px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      outline: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--navy) 50%), linear-gradient(135deg, var(--navy) 50%, transparent 50%);
+      background-position: calc(100% - 13px) 50%, calc(100% - 8px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      transition: border-color 0.15s;
     }
-    .lang-btn.active { background: var(--surface); color: var(--navy); box-shadow: var(--shadow-sm); }
+    .lang-select:hover, .lang-select:focus { border-color: var(--brand); }
+    .kyc-nav-btn {
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 10px;
+      transition: all 0.16s;
+      white-space: nowrap;
+    }
+    .kyc-nav-btn:hover { border-color: var(--brand); color: var(--brand); }
+    .kyc-nav-btn.active { background: var(--navy); color: #fde68a; border-color: var(--navy); }
 
     /* Rich Buttons */
     .btn {
@@ -544,7 +557,7 @@
     .mobile-nav-strip { display: none; }
     @media (max-width: 900px) {
       .hero-grid, .steps-grid, .footer-grid { grid-template-columns: 1fr; }
-      .nav-tabs { display: none; }
+      .nav-tabs, .kyc-nav-btn { display: none; }
       .mobile-nav-strip { display: block; }
       .progress-bar { grid-template-columns: repeat(2, 1fr); }
     }
@@ -573,15 +586,15 @@
       <nav class="nav-tabs" aria-label="Main navigation">
         <button type="button" class="nav-tab active" data-view="send" id="tabSend">Send Money</button>
         <button type="button" class="nav-tab" data-view="track" id="tabTrack">My Transfers</button>
-        <button type="button" class="nav-tab" data-view="kyc" id="tabKyc">KYC &amp; Limits</button>
       </nav>
 
       <div class="nav-right">
-        <div class="lang-group" role="group" aria-label="Language switcher">
-          <button type="button" class="lang-btn active" data-lang="en">EN</button>
-          <button type="button" class="lang-btn" data-lang="ru">RU</button>
-          <button type="button" class="lang-btn" data-lang="hi">HI</button>
-        </div>
+        <button type="button" class="kyc-nav-btn nav-tab-right" data-view="kyc" id="tabKyc">KYC &amp; Limits</button>
+        <select id="langSelect" class="lang-select" aria-label="Select language">
+          <option value="en">🌐 EN</option>
+          <option value="ru">🌐 RU</option>
+          <option value="hi">🌐 HI</option>
+        </select>
         <button type="button" class="btn btn-outline btn-sm" id="btnAuthNav">Sign In</button>
       </div>
     </div>
@@ -1037,8 +1050,8 @@
       document.getElementById("lblTheyGet").textContent = t.lblTheyGet;
       document.getElementById("btnStartTransfer").textContent = t.btnStart;
 
-      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === state.lang));
-      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
+      document.getElementById("langSelect").value = state.lang;
+      document.querySelectorAll(".nav-tab, .kyc-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
       document.querySelectorAll(".mob-tab").forEach(b => {
         b.classList.toggle("btn-primary", b.dataset.view === state.view);
         b.classList.toggle("btn-outline", b.dataset.view !== state.view);
@@ -1112,9 +1125,9 @@
     }
 
     // Wire events
-    document.querySelectorAll(".nav-tab, .mob-tab").forEach(b => b.addEventListener("click", () => { state.view = b.dataset.view; render(); }));
+    document.querySelectorAll(".nav-tab, .kyc-nav-btn, .mob-tab").forEach(b => b.addEventListener("click", () => { state.view = b.dataset.view; render(); }));
     document.getElementById("logoHomeBtn").addEventListener("click", (e) => { e.preventDefault(); state.view = "send"; render(); });
-    document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => { state.lang = b.dataset.lang; render(); }));
+    document.getElementById("langSelect").addEventListener("change", (e) => { state.lang = e.target.value; render(); });
     document.getElementById("pillRubInr").addEventListener("click", () => setCorridor("RUB_INR"));
     document.getElementById("pillInrRub").addEventListener("click", () => setCorridor("INR_RUB"));
     document.getElementById("corridorSelect").addEventListener("change", (e) => setCorridor(e.target.value));
